@@ -1,0 +1,155 @@
+:root {
+    --bg: #f2f4f7;
+    --ink: #1b2430;
+    --muted: #66717f;
+    --accent: #2b4c7e;
+    --good: #2e7d5b;
+    --bad: #b3402f;
+    --line: #cfd6df;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin:  0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui,sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: .8rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+}
+
+h1 {
+    margin: 0;
+    font: 600 1.4rem "Noto Serif JP","Hiragino Mincho ProN",serif;
+    color: var(--accent);
+}
+
+nav button {
+    border: 0;
+    background: none;
+    padding: .5rem 1rem;
+    font: inherit;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+}
+
+nav button[aria-selected=true] {
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+nav button:disabled {
+    color: var(--muted);
+    cursor: default;
+}
+
+main {
+    max-width: 34rem;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+fieldset {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin: 0 0 1rem;
+    padding: .8rem 1rem;
+}
+
+label {
+    display: block;
+    padding: .15rem 0;
+}
+
+button,input {
+    font: inherit;
+    padding: .55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #7aa2d8;
+    outline-offset: 2px;
+}
+
+.row {
+    display: flex;
+    gap: .6rem;
+    flex-wrap: wrap;
+}
+
+#count {
+    width: 7rem;
+}
+
+.stats {
+    display: flex;
+    gap: 1.2rem;
+    color: var(--muted);
+}
+
+.good {
+    color: var(--good);
+}
+
+.bad {
+    color: var(--bad);
+}
+
+#kanji {
+    font: 400 9rem/1.2 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+    text-align: center;
+    margin: 1rem 0;
+}
+
+#answer {
+    width: 100%;
+    font-size: 1.3rem;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+#answer.ok {
+    border-color: var(--good);
+}
+
+#answer.ko {
+    border-color: var(--bad);
+}
+
+#feedback {
+    min-height: 4.5rem;
+    margin-bottom: .5rem;
+}
+
+#details li {
+    margin: .2rem 0;
+}
+
+.jp {
+    font-family: "Noto Serif JP","Hiragino Mincho ProN",serif;
+    font-size: 1.3rem;
+}

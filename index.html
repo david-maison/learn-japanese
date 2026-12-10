@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kanji practice</title>
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <header>
+      <h1>日本語</h1>
+      <nav role="tablist">
+        <button role="tab" aria-selected="true">Kanji</button>
+        <button role="tab" disabled title="Coming soon">Vocabulary</button>
+      </nav>
+    </header>
+    <main>
+      <section id="setup">
+        <h2>New session</h2>
+        <p id="error" class="bad" hidden></p>
+        <fieldset><legend>Categories</legend><div id="cats"></div></fieldset>
+        <fieldset><legend>Number of kanji</legend>
+          <div class="row">
+            <button class="preset" data-n="20">20</button>
+            <button class="preset" data-n="50">50</button>
+            <button class="preset" data-n="100">100</button>
+            <input id="count" type="number" min="1" value="20" aria-label="Custom number">
+          </div>
+        </fieldset>
+        <button id="start" class="primary">Start</button>
+      </section>
+
+      <section id="session" hidden>
+        <div class="stats">
+          <span id="pos"></span><span class="good" id="good"></span><span class="bad" id="bad"></span>
+        </div>
+        <div id="kanji" lang="ja"></div>
+        <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Reading in romaji">
+        <div id="feedback" aria-live="polite"></div>
+        <div class="row" id="after" hidden>
+          <button id="next" class="primary">Next</button>
+          <button id="flip"></button>
+        </div>
+      </section>
+
+      <section id="summary" hidden>
+        <h2>Session complete</h2>
+        <p id="score"></p>
+        <div id="details"></div>
+        <button id="again" class="primary">New session</button>
+      </section>
+    </main>
+    <script src="js/app.js"></script>
+  </body>
+</html>
