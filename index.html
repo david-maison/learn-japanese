@@ -18,28 +18,41 @@
       <section id="setup">
         <h2>New session</h2>
         <p id="error" class="bad" hidden></p>
-        <fieldset><legend>Categories</legend><div id="cats"></div></fieldset>
-        <fieldset><legend>Number of kanji</legend>
-          <div class="row">
-            <button class="preset" data-n="20">20</button>
-            <button class="preset" data-n="50">50</button>
-            <button class="preset" data-n="100">100</button>
-            <input id="count" type="number" min="1" value="20" aria-label="Custom number">
+        <div class="split">
+          <div class="panel">
+            <h3>Number of kanji</h3>
+            <div class="row">
+              <button class="preset" data-n="20" aria-pressed="true">20</button>
+              <button class="preset" data-n="50" aria-pressed="false">50</button>
+              <button class="preset" data-n="100" aria-pressed="false">100</button>
+              <input id="count" type="number" min="1" value="20" aria-label="Custom number">
+            </div>
+            <button id="start" class="primary">Start</button>
           </div>
-        </fieldset>
-        <button id="start" class="primary">Start</button>
+          <div class="panel">
+            <h3>Categories</h3>
+            <div id="cats"></div>
+          </div>
+        </div>
       </section>
 
       <section id="session" hidden>
-        <div class="stats">
-          <span id="pos"></span><span class="good" id="good"></span><span class="bad" id="bad"></span>
-        </div>
-        <div id="kanji" lang="ja"></div>
-        <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Reading in romaji">
-        <div id="feedback" aria-live="polite"></div>
-        <div class="row" id="after" hidden>
-          <button id="next" class="primary">Next</button>
-          <button id="flip"></button>
+        <div class="split">
+          <div class="panel">
+            <div id="kanji" lang="ja"></div>
+            <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Reading in romaji">
+            <div class="row">
+              <button id="submit" class="primary">Submit</button>
+              <button id="idk">I don't know</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="stats">
+              <span id="pos"></span><span class="good" id="good"></span><span class="bad" id="bad"></span>
+            </div>
+            <progress id="bar" value="0" max="1"></progress>
+            <div id="info" aria-live="polite"></div>
+          </div>
         </div>
       </section>
 

@@ -8,17 +8,38 @@ Private static web app (HTML/CSS/JS). Progress is stored in the browser (localSt
 
 ## Add kanji
 
-1. Add a file in `data/kanji/` (e.g. `N3.json`) with entries like
-   `{"character":"日","onyomi":["nichi"],"kunyomi":["hi"],"meanings":["day"]}`
-   (readings in romaji).
+Add kanji one by one with the script (readings are converted to
+romaji, requires `curl` and `jq`):
 
-2. Run `./scripts/make-manifest.sh` to update `data/kanji/index.json`.
+```
+./scripts/add-kanji.sh 猫 data/kanji/N3.json
+./scripts/add-kanji.sh 日月火 data/kanji/N5.json   # several at once
+```
+
+Kanji already in the file are skipped. You can still edit the JSON by hand,
+entries look like:
+
+```
+{"character":"日","onyomi":["nichi"],"kunyomi":["hi"],"meanings":["day"]}
+```
+
+If you create a new file in `data/kanji/` (e.g. `N3.json`), run
+`./scripts/make-manifest.sh` to update `data/kanji/index.json`.
 
 ## Scoring
 
 Correct +1, incorrect −3 (score 0–10). Kanji are picked by how overdue
 they are: time since last seen ÷ target interval for their score
 (0,0,1,1,2,4,7,14,30,60,120 days).
+
+## Data
+
+Kanji are added one by one as they are learned in class, by hand or with
+`scripts/add-kanji.sh`; no complete dataset is imported. The script fetches
+readings and meanings from [kanjiapi.dev](https://kanjiapi.dev) (MIT), whose
+data comes from KANJIDIC2, property of the Electronic Dictionary Research and
+Development Group (EDRDG), used under their
+[licence](https://www.edrdg.org/edrdg/licence.html).
 
 ## Credit
 

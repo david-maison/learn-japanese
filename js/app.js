@@ -1,11 +1,30 @@
-const DAY = 864e5, INTERVALS = [0, 0, 1, 1, 2, 4, 7, 14, 30, 60, 120];
-const KEY = 'kanji-progress-v1', SEL = 'kanji-selected-v1';
-const $ = s => document.querySelector(s);
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let cats = {}, progress = load(KEY, {}), S = null;
+const DAY = 864e5;
+const INTERVALS = [0, 0, 1, 1, 2, 4, 7, 14, 30, 60, 120];
+const KEY = 'kanji-progress-v1';
+const SEL = 'kanji-selected-v1';
+const CNT = 'kanji-count-v1';
 
-const get = c => progress[c] || { s: 0, t: 0, c: 0, w: 0 };
+function $(s) { return document.querySelector(s); };
+
+function load(k, d) {
+    try { return JSON.parse(localStorage.getItem(k)) ?? d; }
+    catch { return d; }
+};
+
+function store(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); }
+    catch {}
+};
+
+let cats = {}
+let progress = load(KEY, {});
+let S = null;
+let total_count = 20;
+
+function get(c) {
+    return (progress[c] || { s: 0, t: 0, c: 0, w: 0 });
+}
+
 // How overdue a kanji is: time since last seen / target interval for its score.
 const overdue = k => {
   const p = get(k.character), elapsed = p.t ? Date.now() - p.t : 365 * DAY;
@@ -31,14 +50,24 @@ function renderSetup() {
   const sel = load(SEL, Object.keys(cats));
   $('#cats').innerHTML = Object.entries(cats).map(([n, list]) =>
     `<label><input type="checkbox" value="${n}" ${sel.includes(n) ? 'checked' : ''}> ${n} (${list.length} kanji, ${list.filter(k => overdue(k) >= 1).length} due)</label>`).join('');
+  const custom_count = load(CNT, 20);
+  $('#count').value = custom_count
+  syncPresets(custom_count);
 }
+
+function syncPresets(n) {
+  total_count=n;
+  const v = String(n), presets = [...document.querySelectorAll('.preset')];
+  presets.forEach(b => b.setAttribute('aria-pressed', b.dataset.n === v));
+  $('#count').classList.toggle('active', !presets.some(b => b.dataset.n === v));
+};
 
 function start() {
   const names = [...document.querySelectorAll('#cats input:checked')].map(i => i.value);
   store(SEL, names);
   const pool = new Map();
   names.forEach(n => cats[n].forEach(k => pool.set(k.character, k)));
-  const n = Math.max(1, parseInt($('#count').value) || 20);
+  const n = Math.max(1, total_count);
   const queue = [...pool.values()].map(k => ({ k, r: overdue(k) * (.8 + Math.random() * .4) }))
     .sort((a, b) => b.r - a.r).slice(0, n).map(x => ({ k: x.k, retry: false }));
   if (!queue.length) return;
@@ -50,28 +79,32 @@ function start() {
 function ask() {
   if (!S.queue.length) return finish();
   S.cur = S.queue.shift(); S.answered = false; S.res = null;
-  $('#kanji').textContent = S.cur.k.character;
-  Object.assign($('#answer'), { value: '', readOnly: false, className: '' });
-  $('#feedback').innerHTML = ''; $('#after').hidden = true;
+  $('#kanji').textContent = S.cur.k.character; $('#kanji').className = '';
+  Object.assign($('#answer'), { value: '', readOnly: false });
+  $('#submit').textContent = 'Submit';
+  Object.assign($('#idk'), { textContent: "I don't know", hidden: false });
+  $('#info').innerHTML = '';
   stats(); $('#answer').focus();
 }
 
 function stats() {
   $('#pos').textContent = `${Math.min(S.done + 1, S.total)} / ${S.total}`;
   $('#good').textContent = `✓ ${S.good}`; $('#bad').textContent = `✗ ${S.bad}`;
+  Object.assign($('#bar'), { max: S.total, value: S.done });
 }
 
-function submit() {
+function submit(dontKnow) {
   if (S.answered) return;
-  const v = norm($('#answer').value); if (!v) return;
+  const v = norm($('#answer').value);
+  if (!dontKnow && !v) return;
   S.answered = true;
-  const ok = readings(S.cur.k).some(r => norm(r) === v);
+  const ok = !dontKnow && readings(S.cur.k).some(r => norm(r) === v);
   $('#answer').readOnly = true;
   if (!S.cur.retry) S.prev = get(S.cur.k.character).s;
+  $('#submit').textContent = 'Next';
+  $('#idk').hidden = S.cur.retry;
   apply(ok);
-  $('#after').hidden = false;
-  $('#flip').hidden = S.cur.retry;
-  $('#next').focus();
+  $('#submit').focus();
 }
 
 // Apply (or re-apply, after a manual flip) the result of the current kanji.
@@ -88,14 +121,14 @@ function apply(ok) {
     S.queue = S.queue.filter(q => !(q.retry && q.k.character === c));
     if (!ok) S.queue.splice(Math.min(3, S.queue.length), 0, { k, retry: true });
     S.res = ok;
-    $('#flip').textContent = ok ? 'Mark as incorrect' : 'Mark as correct';
+    $('#idk').textContent = ok ? 'Mark as incorrect' : 'Mark as correct';
   }
-  $('#answer').className = ok ? 'ok' : 'ko';
-  const p = get(c);
-  $('#feedback').innerHTML = `<strong class="${ok ? 'good' : 'bad'}">${ok ? 'Correct' : 'Incorrect'}</strong>`
-    + (S.cur.retry ? ' (practice, score unchanged)' : ` · score ${p.s}/10`)
-    + `<br>On: ${(k.onyomi || []).join(', ') || '–'} · Kun: ${(k.kunyomi || []).join(', ') || '–'}`
-    + `<br>${(k.meanings || []).join(', ')}`;
+  $('#kanji').className = ok ? 'ok' : 'ko';
+  const p = get(c), list = a => (a || []).join(', ') || '–';
+  $('#info').innerHTML = `<h3 class="${ok ? 'good' : 'bad'}">${ok ? 'Correct' : 'Incorrect'}</h3>`
+    + `<p>${S.cur.retry ? 'Practice, score unchanged.' : `Score ${p.s} / 10`}</p>`
+    + `<dl><dt>On'yomi</dt><dd>${list(k.onyomi)}</dd><dt>Kun'yomi</dt><dd>${list(k.kunyomi)}</dd>`
+    + `<dt>Meaning</dt><dd>${list(k.meanings)}</dd></dl>`;
   stats();
 }
 
@@ -110,8 +143,22 @@ function finish() {
 
 $('#start').onclick = start;
 $('#again').onclick = () => { renderSetup(); show('setup'); };
-$('#next').onclick = () => { ask(); };
-$('#flip').onclick = () => { apply(!S.res); $('#next').focus(); };
-$('#answer').onkeydown = e => { if (e.key === 'Enter') submit(); };
-document.querySelectorAll('.preset').forEach(b => b.onclick = () => $('#count').value = b.dataset.n);
+$('#submit').onclick = () => S.answered ? ask() : submit(false);
+$('#idk').onclick = () => { if (S.answered) { apply(!S.res); $('#submit').focus(); } else submit(true); };
+$('#answer').onkeydown = e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (!e.repeat) submit(false);
+};
+
+$('#count').oninput = () => {
+    const n = parseInt($('#count').value);
+    if (n >= 1) store(CNT, n);
+    syncPresets(n);
+};
+
+document.querySelectorAll('.preset').forEach(b => b.onclick = () => {
+    syncPresets(b.dataset.n);
+});
+
 init();

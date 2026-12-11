@@ -53,7 +53,7 @@ nav button:disabled {
 }
 
 main {
-    max-width: 34rem;
+    max-width: 56rem;
     margin: 2rem auto;
     padding: 0 1rem;
 }
@@ -122,7 +122,10 @@ input:focus-visible {
 #kanji {
     font: 400 9rem/1.2 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
     text-align: center;
-    margin: 1rem 0;
+    margin: 0 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    transition: background-color .15s;
 }
 
 #answer {
@@ -132,19 +135,6 @@ input:focus-visible {
     margin-bottom: 1rem;
 }
 
-#answer.ok {
-    border-color: var(--good);
-}
-
-#answer.ko {
-    border-color: var(--bad);
-}
-
-#feedback {
-    min-height: 4.5rem;
-    margin-bottom: .5rem;
-}
-
 #details li {
     margin: .2rem 0;
 }
@@ -152,4 +142,70 @@ input:focus-visible {
 .jp {
     font-family: "Noto Serif JP","Hiragino Mincho ProN",serif;
     font-size: 1.3rem;
+}
+
+.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.panel {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+}
+
+.panel h3 {
+    margin: 0 0 .8rem;
+}
+
+#start {
+    margin-top: 1.2rem;
+}
+
+button.preset[aria-pressed=true],
+#count.active {
+    background: color-mix(in srgb, var(--accent) 14%, white);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+#kanji.ok {
+    background: color-mix(in srgb, var(--good) 25%, white);
+}
+
+#kanji.ko {
+    background: color-mix(in srgb, var(--bad) 25%, white);
+}
+
+#answer {
+    margin-bottom: 1rem;
+}
+
+#bar {
+    width: 100%;
+    margin: .6rem 0 1rem;
+}
+
+#info dl {
+    margin: 0;
+}
+
+#info dt {
+    color: var(--muted);
+    margin-top: .5rem;
+}
+
+#info dd {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+@media (max-width: 40rem) {
+    .split {
+        grid-template-columns: 1fr;
+    }
 }
