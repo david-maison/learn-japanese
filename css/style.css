@@ -124,7 +124,7 @@ input:focus-visible {
     color: var(--warn);
 }
 
-#kanji {
+#prompt {
     font: 400 9rem/1.2 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
     text-align: center;
     margin: 0 0 1rem;
@@ -178,15 +178,15 @@ button.preset[aria-pressed=true],
     font-weight: 600;
 }
 
-#kanji.ok {
+#prompt.ok {
     background: color-mix(in srgb, var(--good) 25%, white);
 }
 
-#kanji.ko {
+#prompt.ko {
     background: color-mix(in srgb, var(--bad) 25%, white);
 }
 
-#kanji.partial {
+#prompt.partial {
     background: color-mix(in srgb, #e6b800 35%, white);
 }
 

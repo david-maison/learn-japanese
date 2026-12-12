@@ -10,7 +10,7 @@
     <header>
       <h1>日本語</h1>
       <nav role="tablist">
-        <button role="tab" aria-selected="true">Kanji</button>
+        <button role="tab" data-exercise="kanji" aria-selected="true">Kanji</button>
         <button role="tab" disabled title="Coming soon">Vocabulary</button>
       </nav>
     </header>
@@ -20,7 +20,7 @@
         <p id="error" class="bad" hidden></p>
         <div class="split">
           <div class="panel">
-            <h3>Number of kanji</h3>
+            <h3 id="count-title">Number of kanji</h3>
             <div class="row">
               <button class="preset" data-n="20" aria-pressed="true">20</button>
               <button class="preset" data-n="50" aria-pressed="false">50</button>
@@ -39,7 +39,7 @@
       <section id="session" hidden>
         <div class="split">
           <div class="panel">
-            <div id="kanji" lang="ja"></div>
+            <div id="prompt" lang="ja"></div>
             <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Reading in romaji">
             <div class="row">
               <button id="submit" class="primary">Submit</button>
@@ -66,6 +66,9 @@
         </div>
       </section>
     </main>
-    <script src="js/app.js"></script>
+    <script src="js/romaji.js"></script>
+    <script src="js/quiz.js"></script>
+    <script src="js/kanji.js"></script>
+    <script src="js/main.js"></script>
   </body>
 </html>

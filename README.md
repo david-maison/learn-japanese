@@ -51,6 +51,15 @@ data comes from KANJIDIC2, property of the Electronic Dictionary Research and
 Development Group (EDRDG), used under their
 [licence](https://www.edrdg.org/edrdg/licence.html).
 
+## Code
+
+- `js/quiz.js`: the quiz engine shared by all exercises (setup screen,
+  selection, scoring, summary, replay).
+- `js/kanji.js`: the Kanji exercise (answer matching, answer panel). A new
+  exercise registers itself in `EXERCISES` like this one does.
+- `js/romaji.js`: normalization of romaji answers.
+- `js/main.js`: event handlers and startup.
+
 ## Credit
 
 Created with the help of Claude Sonnet 5.5
