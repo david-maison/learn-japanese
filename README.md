@@ -21,7 +21,11 @@ entries look like:
 
 ```
 {"character":"日","onyomi":["nichi"],"kunyomi":["hi"],"meanings":["day"]}
+{"character":"楽","onyomi":["gaku","raku"],"kunyomi":["tano.shii"],"meanings":["fun"]}
 ```
+
+For verbs and adjectives, the kun'yomi has a dot between the part read from the
+kanji and the okurigana (`tano.shii`); the script does it for you.
 
 If you create a new file in `data/kanji/` (e.g. `N3.json`), run
 `./scripts/make-manifest.sh` to update `data/kanji/index.json`.
@@ -31,6 +35,10 @@ If you create a new file in `data/kanji/` (e.g. `N3.json`), run
 Correct +1, incorrect −3 (score 0–10). Kanji are picked by how overdue
 they are: time since last seen ÷ target interval for their score
 (0,0,1,1,2,4,7,14,30,60,120 days).
+
+For a reading like `tano.shii`, `tano` and `tano.shii` (also with `-` or `_`
+instead of the dot) are correct. `tanoshii` is accepted but not counted
+(yellow, score unchanged). Anything else, like `tanoshi.i`, is incorrect.
 
 ## Data
 

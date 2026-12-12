@@ -5,6 +5,7 @@
     --accent: #2b4c7e;
     --good: #2e7d5b;
     --bad: #b3402f;
+    --warn: #8f6b00;
     --line: #cfd6df;
 }
 
@@ -119,6 +120,10 @@ input:focus-visible {
     color: var(--bad);
 }
 
+.warn {
+    color: var(--warn);
+}
+
 #kanji {
     font: 400 9rem/1.2 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
     text-align: center;
@@ -179,6 +184,10 @@ button.preset[aria-pressed=true],
 
 #kanji.ko {
     background: color-mix(in srgb, var(--bad) 25%, white);
+}
+
+#kanji.partial {
+    background: color-mix(in srgb, #e6b800 35%, white);
 }
 
 #answer {

@@ -42,7 +42,31 @@ function readings(k) {
 
 function norm(s) {
     return s.toLowerCase().replace(/ō/g, 'ou').replace(/ū/g, 'uu').replace(/ā/g, 'aa')
-	.replace(/ī/g, 'ii').replace(/ē/g, 'ei').replace(/oo/g, 'ou').replace(/[\s.\-'’]/g, '');
+	.replace(/ī/g, 'ii').replace(/ē/g, 'ei').replace(/oo/g, 'ou').replace(/[\s'’]/g, '').replace(/[-_]/g, '.');
+}
+
+// Result of an answer against one reading, e.g. "tano.shii" (stem "tano"):
+// "tano.shii" and "tano" are 'good', "tanoshii" is 'partial', the rest is null.
+function match(answer, reading) {
+    const r = norm(reading);
+    if (answer === r || answer === r.split('.')[0])
+	return 'good';
+    if (r.includes('.') && answer === r.replace(/\./g, ''))
+	return 'partial';
+    return null;
+}
+
+// Result of an answer for a kanji: 'good', 'partial' or 'bad'.
+function grade(answer, k) {
+    let res = 'bad';
+    for (const r of readings(k)) {
+	const m = match(answer, r);
+	if (m === 'good')
+	    return 'good';
+	if (m === 'partial')
+	    res = 'partial';
+    }
+    return res;
 }
 
 async function init() {
@@ -84,7 +108,7 @@ function start() {
 	  .sort((a, b) => b.r - a.r).slice(0, n).map(x => ({ k: x.k, retry: false }));
     if (!queue.length)
 	return;
-    S = { queue, total: queue.length, done: 0, good: 0, bad: 0, log: new Map(), cur: null, answered: false };
+    S = { queue, total: queue.length, done: 0, good: 0, bad: 0, partial: 0, log: new Map(), cur: null, answered: false };
     show('session');
     ask();
 }
@@ -118,58 +142,76 @@ function submit(dontKnow) {
     const v = norm($('#answer').value);
     if (!dontKnow && !v) return;
     S.answered = true;
-    const ok = !dontKnow && readings(S.cur.k).some(r => norm(r) === v);
+    const res = dontKnow ? 'bad' : grade(v, S.cur.k);
     $('#answer').readOnly = true;
     if (!S.cur.retry)
 	S.prev = get(S.cur.k.character).s;
     $('#submit').textContent = 'Next';
     $('#idk').hidden = S.cur.retry;
-    apply(ok);
+    apply(res);
     $('#submit').focus();
 }
 
-// Apply (or re-apply, after a manual flip) the result of the current kanji.
-function apply(ok) {
+// Apply (or re-apply, after a manual flip) the result of the current kanji:
+// 'good' (+1), 'bad' (-3) or 'partial' (score unchanged, counted neither way).
+function apply(res) {
     const k = S.cur.k;
     const c = k.character;
     if (!S.cur.retry) {
 	const p = get(c);
-	if (S.res !== null) {
-	    if ( S.res ) {
-		p.c--;
-		S.good--;
-	    }
-	    else {
-		p.w--;
-		S.bad--;
-	    }
+	if (S.res === null)
+	    S.done++;
+	else if (S.res === 'good') {
+	    p.c--;
+	    S.good--;
+	}
+	else if (S.res === 'bad') {
+	    p.w--;
+	    S.bad--;
 	}
 	else
-	    S.done++;
-	p.s = ok ? Math.min(10, S.prev + 1) : Math.max(0, S.prev - 3);
-	p.t = Date.now();
-	if (ok) {
+	    S.partial--;
+	if (res === 'good') {
+	    p.s = Math.min(10, S.prev + 1);
 	    p.c++;
 	    S.good++;
 	}
-	else {
+	else if (res === 'bad') {
+	    p.s = Math.max(0, S.prev - 3);
 	    p.w++;
 	    S.bad++;
 	}
-	progress[c] = p;
-	store(KEY, progress);
-	S.log.set(c, { k, prev: S.prev, ok, now: p.s });
-	S.queue = S.queue.filter(q => !(q.retry && q.k.character === c));
-	if (!ok)
+	else {
+	    p.s = S.prev;
+	    S.partial++;
+	}
+	if (res !== 'partial') {
+	    p.t = Date.now();
+	    progress[c] = p;
+	    store(KEY, progress);
+	}
+	S.log.set(c, { k, prev: S.prev, res, now: p.s });
+	S.queue = S.queue.filter(function(q) {
+	    return !(q.retry && q.k.character === c);
+	});
+	if (res === 'bad')
 	    S.queue.splice(Math.min(3, S.queue.length), 0, { k, retry: true });
-	S.res = ok;
-	$('#idk').textContent = ok ? 'Mark as incorrect' : 'Mark as correct';
+	S.res = res;
+	$('#idk').textContent = res === 'good' ? 'Mark as incorrect' : 'Mark as correct';
     }
-    $('#kanji').className = ok ? 'ok' : 'ko';
-    const p = get(c);
-    const list = a => (a || []).join(', ') || '–';
-    $('#info').innerHTML = `<h3 class="${ok ? 'good' : 'bad'}">${ok ? 'Correct' : 'Incorrect'}</h3>`
-	+ `<p>${S.cur.retry ? 'Practice, score unchanged.' : `Score ${p.s} / 10`}</p>`
+    const classes = { good: 'ok', bad: 'ko', partial: 'partial' };
+    const titles = { good: 'Correct', bad: 'Incorrect', partial: 'Almost' };
+    const colors = { good: 'good', bad: 'bad', partial: 'warn' };
+    const dotted = readings(k).filter(function(r) { return r.includes('.'); });
+    let note = S.cur.retry ? 'Practice, score unchanged.' : `Score ${get(c).s} / 10`;
+    if (res === 'partial')
+	note = `Not counted, score unchanged. Separate the okurigana with a dot (${dotted.join(', ')}) or answer with the part before the dot only.`;
+    function list(a) {
+	return (a || []).join(', ') || '–';
+    }
+    $('#kanji').className = classes[res];
+    $('#info').innerHTML = `<h3 class="${colors[res]}">${titles[res]}</h3>`
+	+ `<p>${note}</p>`
 	+ `<dl><dt>On'yomi</dt><dd>${list(k.onyomi)}</dd><dt>Kun'yomi</dt><dd>${list(k.kunyomi)}</dd>`
 	+ `<dt>Meaning</dt><dd>${list(k.meanings)}</dd></dl>`;
     stats();
@@ -177,12 +219,22 @@ function apply(ok) {
 
 function finish() {
     const L = [...S.log.values()];
-    const wrong = L.filter(x => !x.ok);
-    const mastered = L.filter(x => x.now === 10 && x.prev < 10);
-    $('#score').textContent = `${S.good} correct, ${S.bad} incorrect out of ${S.total} (${Math.round(100 * S.good / S.total)}%).`;
-    const item = x => `<li><span class="jp">${x.k.character}</span> ${readings(x.k).join(', ')} (${x.k.meanings.join(', ')})</li>`;
-    $('#details').innerHTML = (wrong.length ? `<h3>To review</h3><ul>${wrong.map(item).join('')}</ul>` : '')
-	+ (mastered.length ? `<h3>Newly mastered</h3><ul>${mastered.map(item).join('')}</ul>` : '');
+    const wrong = L.filter(function(x) { return x.res === 'bad'; });
+    const partial = L.filter(function(x) { return x.res === 'partial'; });
+    const mastered = L.filter(function(x) { return x.now === 10 && x.prev < 10; });
+    let text = `${S.good} correct, ${S.bad} incorrect`;
+    if (S.partial)
+	text += `, ${S.partial} not counted`;
+    $('#score').textContent = `${text} out of ${S.total} (${Math.round(100 * S.good / S.total)}%).`;
+    function item(x) {
+	return `<li><span class="jp">${x.k.character}</span> ${readings(x.k).join(', ')} (${x.k.meanings.join(', ')})</li>`;
+    }
+    function section(title, a) {
+	return a.length ? `<h3>${title}</h3><ul>${a.map(item).join('')}</ul>` : '';
+    }
+    $('#details').innerHTML = section('To review', wrong)
+	+ section('Almost (not counted)', partial)
+	+ section('Newly mastered', mastered);
     show('summary');
 }
 
@@ -200,7 +252,7 @@ $('#submit').onclick = function() {
 
 $('#idk').onclick = function() {
     if (S.answered) {
-	apply(!S.res);
+	apply(S.res === 'good' ? 'bad' : 'good');
 	$('#submit').focus();
     }
     else

@@ -51,7 +51,7 @@ def dedupe: reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end)
 {
   character: .kanji,
   onyomi: ([(.on_readings // [])[] | romaji] | dedupe),
-  kunyomi: ([(.kun_readings // [])[] | split(".")[0] | gsub("-"; "") | select(length > 0) | romaji] | dedupe),
+  kunyomi: ([(.kun_readings // [])[] | gsub("-"; "") | select(length > 0) | romaji] | dedupe),
   meanings: ((.meanings // [])[:5])
 }'
 
