@@ -20,6 +20,7 @@ let cats = {}
 let progress = load(KEY, {});
 let S = null;
 let total_count = 20;
+let failed = [];
 
 function get(c) {
     return (progress[c] || { s: 0, t: 0, c: 0, w: 0 });
@@ -104,11 +105,17 @@ function start() {
     const pool = new Map();
     names.forEach(n => cats[n].forEach(k => pool.set(k.character, k)));
     const n = Math.max(1, total_count);
-    const queue = [...pool.values()].map(k => ({ k, r: overdue(k) * (.8 + Math.random() * .4) }))
-	  .sort((a, b) => b.r - a.r).slice(0, n).map(x => ({ k: x.k, retry: false }));
-    if (!queue.length)
+    const list = [...pool.values()].map(function(k) {
+	return { k, r: overdue(k) * (.8 + Math.random() * .4) };
+    }).sort(function(a, b) { return b.r - a.r; }).slice(0, n).map(function(x) { return x.k; });
+    begin(list);
+}
+
+// Start a quiz with the given kanji.
+function begin(list) {
+    if (!list.length)
 	return;
-    S = { queue, total: queue.length, done: 0, good: 0, bad: 0, partial: 0, log: new Map(), cur: null, answered: false };
+    S = { queue: list.map(function(k) { return { k }; }), total: list.length, done: 0, good: 0, bad: 0, partial: 0, log: new Map(), cur: null, answered: false };
     show('session');
     ask();
 }
@@ -144,10 +151,8 @@ function submit(dontKnow) {
     S.answered = true;
     const res = dontKnow ? 'bad' : grade(v, S.cur.k);
     $('#answer').readOnly = true;
-    if (!S.cur.retry)
-	S.prev = get(S.cur.k.character).s;
+    S.prev = get(S.cur.k.character).s;
     $('#submit').textContent = 'Next';
-    $('#idk').hidden = S.cur.retry;
     apply(res);
     $('#submit').focus();
 }
@@ -157,53 +162,46 @@ function submit(dontKnow) {
 function apply(res) {
     const k = S.cur.k;
     const c = k.character;
-    if (!S.cur.retry) {
-	const p = get(c);
-	if (S.res === null)
-	    S.done++;
-	else if (S.res === 'good') {
-	    p.c--;
-	    S.good--;
-	}
-	else if (S.res === 'bad') {
-	    p.w--;
-	    S.bad--;
-	}
-	else
-	    S.partial--;
-	if (res === 'good') {
-	    p.s = Math.min(10, S.prev + 1);
-	    p.c++;
-	    S.good++;
-	}
-	else if (res === 'bad') {
-	    p.s = Math.max(0, S.prev - 3);
-	    p.w++;
-	    S.bad++;
-	}
-	else {
-	    p.s = S.prev;
-	    S.partial++;
-	}
-	if (res !== 'partial') {
-	    p.t = Date.now();
-	    progress[c] = p;
-	    store(KEY, progress);
-	}
-	S.log.set(c, { k, prev: S.prev, res, now: p.s });
-	S.queue = S.queue.filter(function(q) {
-	    return !(q.retry && q.k.character === c);
-	});
-	if (res === 'bad')
-	    S.queue.splice(Math.min(3, S.queue.length), 0, { k, retry: true });
-	S.res = res;
-	$('#idk').textContent = res === 'good' ? 'Mark as incorrect' : 'Mark as correct';
+    const p = get(c);
+    if (S.res === null)
+	S.done++;
+    else if (S.res === 'good') {
+	p.c--;
+	S.good--;
     }
+    else if (S.res === 'bad') {
+	p.w--;
+	S.bad--;
+    }
+    else
+	S.partial--;
+    if (res === 'good') {
+	p.s = Math.min(10, S.prev + 1);
+	p.c++;
+	S.good++;
+    }
+    else if (res === 'bad') {
+	p.s = Math.max(0, S.prev - 3);
+	p.w++;
+	S.bad++;
+    }
+    else {
+	p.s = S.prev;
+	S.partial++;
+    }
+    if (res !== 'partial') {
+	p.t = Date.now();
+	progress[c] = p;
+	store(KEY, progress);
+    }
+    S.log.set(c, { k, prev: S.prev, res, now: p.s });
+    S.res = res;
+    $('#idk').textContent = res === 'good' ? 'Mark as incorrect' : 'Mark as correct';
     const classes = { good: 'ok', bad: 'ko', partial: 'partial' };
     const titles = { good: 'Correct', bad: 'Incorrect', partial: 'Almost' };
     const colors = { good: 'good', bad: 'bad', partial: 'warn' };
     const dotted = readings(k).filter(function(r) { return r.includes('.'); });
-    let note = S.cur.retry ? 'Practice, score unchanged.' : `Score ${get(c).s} / 10`;
+    let note = `Score ${p.s} / 10`;
     if (res === 'partial')
 	note = `Not counted, score unchanged. Separate the okurigana with a dot (${dotted.join(', ')}) or answer with the part before the dot only.`;
     function list(a) {
@@ -235,6 +233,10 @@ function finish() {
     $('#details').innerHTML = section('To review', wrong)
 	+ section('Almost (not counted)', partial)
 	+ section('Newly mastered', mastered);
+    failed = wrong.map(function(x) { return x.k; });
+    $('#replay').hidden = !failed.length;
+    $('#replay').textContent = `Replay failed kanji (${failed.length})`;
+    $('#again').className = failed.length ? '' : 'primary';
     show('summary');
 }
 
@@ -243,6 +245,10 @@ $('#start').onclick = start;
 $('#again').onclick = function() {
     renderSetup();
     show('setup');
+};
+
+$('#replay').onclick = function() {
+    begin(failed.slice().sort(function() { return Math.random() - .5; }));
 };
 
 $('#submit').onclick = function() {

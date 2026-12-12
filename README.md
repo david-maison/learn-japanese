@@ -40,6 +40,8 @@ For a reading like `tano.shii`, `tano` and `tano.shii` (also with `-` or `_`
 instead of the dot) are correct. `tanoshii` is accepted but not counted
 (yellow, score unchanged). Anything else, like `tanoshi.i`, is incorrect.
 
+At the end of a quiz, the failed kanji can be replayed in a new quiz.
+
 ## Data
 
 Kanji are added one by one as they are learned in class, by hand or with

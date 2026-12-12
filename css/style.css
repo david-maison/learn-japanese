@@ -218,3 +218,7 @@ button.preset[aria-pressed=true],
         grid-template-columns: 1fr;
     }
 }
+
+#summary .row {
+    margin-top: 1rem;
+}
