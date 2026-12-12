@@ -60,6 +60,32 @@ Development Group (EDRDG), used under their
 - `js/romaji.js`: normalization of romaji answers.
 - `js/main.js`: event handlers and startup.
 
+## Vocabulary
+
+Words are written by hand in `data/vocab/*.json` (one file per category, like
+the kanji). Run `./scripts/make-manifest.sh` after creating a file: it updates
+the `index.json` of both `data/kanji/` and `data/vocab/`.
+
+```
+{"kanji":"食べる","kana":"たべる","meanings":["eat"]}
+{"kana":"ありがとう","meanings":["thanks"],"note":"informal"}
+{"kana":"コーヒー","meanings":["coffee"]}
+{"kana":"こんにちは","romaji":"konnichiwa","meanings":["hello"]}
+```
+
+- `kana` (hiragana or katakana) and `meanings` are required, `kanji` and `note`
+  are optional.
+- The quiz shows the kanji if any, otherwise the kana. You type the romaji,
+  which is computed from `kana` (`taberu`). The optional `romaji` field gives the
+  pronounced romaji when it differs from the kana spelling: こんにちは is
+  spelled `konnichiha` but read `konnichiwa`. It is the one displayed in the
+  answer panel, and both are accepted as an answer.
+- A word is identified by its kanji and kana together. Two meanings of the same
+  word go in the same entry (`"meanings": ["a", "b"]`).
+- Alternative spellings are accepted (`si`/`shi`, `tu`/`tsu`, `hu`/`fu`,
+  `zi`/`ji`, `sya`/`sha`...), as well as `oo`/`ou` and spaces or apostrophes.
+  This also applies to the kanji quiz.
+
 ## Credit
 
 Created with the help of Claude Sonnet 5.5

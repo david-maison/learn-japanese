@@ -133,6 +133,8 @@ function ask() {
     S.answered = false;
     S.res = null;
     $('#prompt').textContent = E.prompt(S.cur);
+    // Long words get a smaller font (a single kanji keeps the full size).
+    $('#prompt').style.fontSize = Math.max(2.2, Math.min(9, 22 / [...E.prompt(S.cur)].length)) + 'rem';
     $('#prompt').className = '';
     Object.assign($('#answer'), { value: '', readOnly: false });
     $('#submit').textContent = 'Submit';
