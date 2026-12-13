@@ -251,6 +251,12 @@ function create_quiz(E, root) {
 
     $('.start').onclick = start;
 
+    $('.give-up').onclick = function() {
+	S = null;
+	renderSetup();
+	show('setup');
+    };
+
     $('.again').onclick = function() {
 	renderSetup();
 	show('setup');

@@ -224,6 +224,20 @@ button.preset[aria-pressed=true],
     }
 }
 
+.side {
+    display: flex;
+    flex-direction: column;
+}
+
+.side .info {
+    padding-bottom: 1rem;
+}
+
+.give-up {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
 .summary .row {
     margin-top: 1rem;
 }
