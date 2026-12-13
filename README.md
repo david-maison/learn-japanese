@@ -51,6 +51,9 @@ data comes from KANJIDIC2, property of the Electronic Dictionary Research and
 Development Group (EDRDG), used under their
 [licence](https://www.edrdg.org/edrdg/licence.html).
 
+Words added with `scripts/add-vocab.sh` come from [Jisho](https://jisho.org),
+whose entries are mostly taken from JMdict (also EDRDG, same licence).
+
 ## Code
 
 - `js/quiz.js`: the quiz engine shared by all exercises (setup screen,
@@ -62,9 +65,10 @@ Development Group (EDRDG), used under their
 
 ## Vocabulary
 
-Words are written by hand in `data/vocab/*.json` (one file per category, like
-the kanji). Run `./scripts/make-manifest.sh` after creating a file: it updates
-the `index.json` of both `data/kanji/` and `data/vocab/`.
+Words are in `data/vocab/*.json` (one file per category, like the kanji),
+written by hand or added with `scripts/add-vocab.sh` (see below). Run
+`./scripts/make-manifest.sh` after creating a file: it updates the `index.json`
+of both `data/kanji/` and `data/vocab/`.
 
 ```
 {"kanji":"食べる","kana":"たべる","meanings":["eat"]}
@@ -85,6 +89,23 @@ the `index.json` of both `data/kanji/` and `data/vocab/`.
 - Alternative spellings are accepted (`si`/`shi`, `tu`/`tsu`, `hu`/`fu`,
   `zi`/`ji`, `sya`/`sha`...), as well as `oo`/`ou` and spaces or apostrophes.
   This also applies to the kanji quiz.
+
+### Add words
+
+```
+cd scripts
+./add-vocab.sh taberu ../data/vocab/N5.json
+```
+
+Requires `curl` and `jq`.
+
+The script searches [Jisho](https://jisho.org) for the word, given in
+romaji, kana or kanji, and lists the results to choose from.
+
+Options: `-n 1` picks a result without asking, and `-m "eat"` gives
+the meanings directly. If the word (same kanji and kana) is already in
+the file, the meanings are added to the existing entry.
+
 
 ## Credit
 

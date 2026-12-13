@@ -3,5 +3,6 @@
   {"kanji":"自転車","kana":"じてんしゃ","meanings":["vélo"]},
   {"kanji":"水","kana":"みず","meanings":["eau"]},
   {"kana":"ありがとう","meanings":["merci"],"note":"informal"},
-  {"kana":"コーヒー","meanings":["café"]}
+  {"kana":"コーヒー","meanings":["café"]},
+  {"kanji":"名前","kana":"なまえ","meanings":["nom"]}
 ]
