@@ -57,11 +57,13 @@ whose entries are mostly taken from JMdict (also EDRDG, same licence).
 ## Code
 
 - `js/quiz.js`: the quiz engine shared by all exercises (setup screen,
-  selection, scoring, summary, replay).
+  selection, scoring, summary, replay). `create_quiz()` makes an independent
+  quiz (own DOM, state and progress) for an exercise.
 - `js/kanji.js`: the Kanji exercise (answer matching, answer panel). A new
   exercise registers itself in `EXERCISES` like this one does.
 - `js/romaji.js`: normalization of romaji answers.
-- `js/main.js`: event handlers and startup.
+- `js/main.js`: creates one quiz per exercise and switches between them with
+  the tabs (a running quiz is kept, the tabs only hide and show them).
 
 ## Vocabulary
 

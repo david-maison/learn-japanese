@@ -1,47 +1,25 @@
-$('#start').onclick = start;
+const quizzes = {};
 
-$('#again').onclick = function() {
-    renderSetup();
-    show('setup');
-};
-
-$('#replay').onclick = function() {
-    begin(failed.slice().sort(function() { return Math.random() - .5; }));
-};
-
-$('#submit').onclick = function() {
-    if (S.answered) ask()
-    else submit(false);
+function select_exercise(id) {
+    document.querySelectorAll('nav [data-exercise]').forEach(function(b) {
+	b.setAttribute('aria-selected', b.dataset.exercise === id);
+    });
+    document.querySelectorAll('.exercise').forEach(function(root) {
+	root.hidden = root.dataset.exercise !== id;
+    });
+    quizzes[id].activate();
 }
 
-$('#idk').onclick = function() {
-    if (S.answered) {
-	apply(S.res === 'good' ? 'bad' : 'good');
-	$('#submit').focus();
-    }
-    else
-	submit(true);
-};
-
-$('#answer').onkeydown = function(e) {
-    if (e.key !== 'Enter')
-	return;
-    e.preventDefault();
-    if (!e.repeat)
-	submit(false);
-};
-
-$('#count').oninput = function() {
-    const n = parseInt($('#count').value);
-    if (n >= 1)
-	store(storage_key('count'), n);
-    syncPresets(n);
-};
-
-document.querySelectorAll('.preset').forEach(function(b) {
-    b.onclick = function() {
-	syncPresets(b.dataset.n);
-    };
+// One quiz per exercise, each with its own copy of the template: the tabs only
+// hide and show them.
+Object.keys(EXERCISES).forEach(function(id) {
+    const root = document.createElement('div');
+    root.className = 'exercise';
+    root.dataset.exercise = id;
+    root.hidden = true;
+    root.append(document.querySelector('#exercise-template').content.cloneNode(true));
+    document.querySelector('main').append(root);
+    quizzes[id] = create_quiz(EXERCISES[id], root);
 });
 
 document.querySelectorAll('nav [data-exercise]').forEach(function(b) {

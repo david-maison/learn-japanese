@@ -14,58 +14,59 @@
         <button role="tab" data-exercise="vocab" aria-selected="false">Vocabulary</button>
       </nav>
     </header>
-    <main>
-      <section id="setup">
+    <main></main>
+    <template id="exercise-template">
+      <section class="setup">
         <h2>New session</h2>
-        <p id="error" class="bad" hidden></p>
+        <p class="error bad" hidden></p>
         <div class="split">
           <div class="panel">
-            <h3 id="count-title">Number of kanji</h3>
+            <h3 class="count-title">Number of kanji</h3>
             <div class="row">
               <button class="preset" data-n="20" aria-pressed="true">20</button>
               <button class="preset" data-n="50" aria-pressed="false">50</button>
               <button class="preset" data-n="100" aria-pressed="false">100</button>
-              <input id="count" type="number" min="1" value="20" aria-label="Custom number">
+              <input class="count" type="number" min="1" value="20" aria-label="Custom number">
             </div>
-            <button id="start" class="primary">Start</button>
+            <button class="start primary">Start</button>
           </div>
           <div class="panel">
             <h3>Categories</h3>
-            <div id="cats"></div>
+            <div class="cats"></div>
           </div>
         </div>
       </section>
 
-      <section id="session" hidden>
+      <section class="session" hidden>
         <div class="split">
           <div class="panel">
-            <div id="prompt" lang="ja"></div>
-            <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Reading in romaji">
+            <div class="prompt" lang="ja"></div>
+            <input class="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Reading in romaji">
             <div class="row">
-              <button id="submit" class="primary">Submit</button>
-              <button id="idk">I don't know</button>
+              <button class="submit primary">Submit</button>
+              <button class="idk">I don't know</button>
             </div>
           </div>
           <div class="panel">
             <div class="stats">
-              <span id="pos"></span><span class="good" id="good"></span><span class="bad" id="bad"></span>
+              <span class="pos"></span><span class="good"></span><span class="bad"></span>
             </div>
-            <progress id="bar" value="0" max="1"></progress>
-            <div id="info" aria-live="polite"></div>
+            <progress class="bar" value="0" max="1"></progress>
+            <div class="info" aria-live="polite"></div>
           </div>
         </div>
       </section>
 
-      <section id="summary" hidden>
+      <section class="summary" hidden>
         <h2>Session complete</h2>
-        <p id="score"></p>
-        <div id="details"></div>
+        <p class="score"></p>
+        <div class="details"></div>
         <div class="row">
-          <button id="replay" class="primary" hidden>Replay failed kanji</button>
-          <button id="again" class="primary">New session</button>
+          <button class="replay primary" hidden>Replay failed kanji</button>
+          <button class="again primary">New session</button>
         </div>
       </section>
-    </main>
+    </template>
     <script src="js/romaji.js"></script>
     <script src="js/quiz.js"></script>
     <script src="js/kanji.js"></script>
