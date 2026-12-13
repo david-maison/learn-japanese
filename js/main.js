@@ -7,7 +7,7 @@ function select_exercise(id) {
     document.querySelectorAll('.exercise').forEach(function(root) {
 	root.hidden = root.dataset.exercise !== id;
     });
-    quizzes[id].activate();
+    activate(quizzes[id]);
 }
 
 // One quiz per exercise, each with its own copy of the template: the tabs only
