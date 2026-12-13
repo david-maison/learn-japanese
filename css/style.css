@@ -132,6 +132,10 @@ input:focus-visible {
     border-radius: 6px;
     transition: background-color .15s;
     overflow-wrap: anywhere;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 11rem;
 }
 
 #answer {

@@ -25,6 +25,7 @@ EXERCISES.vocab = {
     plural: 'words',
     dir: 'data/vocab',
     placeholder: 'Word in romaji',
+    size: '3rem',
 
     key: function(w) {
 	return `${w.kanji || ''}|${w.kana}`;

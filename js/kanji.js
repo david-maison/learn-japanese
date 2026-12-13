@@ -27,6 +27,7 @@ EXERCISES.kanji = {
     plural: 'kanji',
     dir: 'data/kanji',
     placeholder: 'Reading in romaji',
+    size: '9rem',
 
     key: function(k) {
 	return k.character;

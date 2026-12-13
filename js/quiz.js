@@ -3,6 +3,7 @@ const INTERVALS = [0, 0, 1, 1, 2, 4, 7, 14, 30, 60, 120];
 
 // Exercises register themselves here (see kanji.js). An exercise has:
 //   id, label, plural, dir (data folder), placeholder,
+//   size (font size of the prompt),
 //   key(item): unique identifier of an item, used to store its progress,
 //   prompt(item): text displayed to the user,
 //   grade(answer, item): 'good', 'partial' or 'bad',
@@ -133,8 +134,7 @@ function ask() {
     S.answered = false;
     S.res = null;
     $('#prompt').textContent = E.prompt(S.cur);
-    // Long words get a smaller font (a single kanji keeps the full size).
-    $('#prompt').style.fontSize = Math.max(2.2, Math.min(9, 22 / [...E.prompt(S.cur)].length)) + 'rem';
+    $('#prompt').style.fontSize = E.size;
     $('#prompt').className = '';
     Object.assign($('#answer'), { value: '', readOnly: false });
     $('#submit').textContent = 'Submit';
