@@ -1,0 +1,15 @@
+[
+  {"character":"雲","onyomi":["un"],"kunyomi":["kumo"],"meanings":["nuage"]},
+  {"character":"寺","onyomi":["ji"],"kunyomi":["tera"],"meanings":["temple bouddhiste"]},
+  {"character":"城","onyomi":["jou"],"kunyomi":["shiro"],"meanings":["château"]},
+  {"character":"涼","onyomi":["ryou"],"kunyomi":["suzu.shii"],"meanings":["frais (agréable)"]},
+  {"character":"県","onyomi":["ken"],"kunyomi":[],"meanings":["préfecture"]},
+  {"character":"温","onyomi":["on"],"kunyomi":["atata.kai"],"meanings":["tiède","chaud (objet)"]},
+  {"character":"虫","onyomi":["chuu"],"kunyomi":["mushi"],"meanings":["insecte","ver"]},
+  {"character":"階","onyomi":["kai"],"kunyomi":[],"meanings":["étage","marche d'escalier"]},
+  {"character":"菜","onyomi":["sai"],"kunyomi":["na"],"meanings":["légume","verdure"]},
+  {"character":"砂","onyomi":["sa","sha"],"kunyomi":["suna"],"meanings":["sable"]},
+  {"character":"秒","onyomi":["byou"],"kunyomi":[],"meanings":["seconde"]},
+  {"character":"個","onyomi":["ko"],"kunyomi":[],"meanings":["compteur d'objets","individu"]},
+  {"character":"橋","onyomi":["kyou"],"kunyomi":["hashi"],"meanings":["pont"]}
+]

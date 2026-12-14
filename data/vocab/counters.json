@@ -1,0 +1,13 @@
+[
+  {"kanji":"県","kana":"けん","meanings":["préfecture (suffixe)"]},
+  {"kanji":"市","kana":"し","meanings":["ville (suffixe)"]},
+  {"kanji":"町","kana":"ちょう","meanings":["quartier (suffixe, ex. 神保町)"]},
+  {"kanji":"語","kana":"ご","meanings":["langue (suffixe, ex. 日本語)"]},
+  {"kanji":"階","kana":"かい","meanings":["étage (compteur)"],"note":"一階 = rez-de-chaussée ; ≠ 回 (fois)"},
+  {"kanji":"時","kana":"じ","meanings":["heure (compteur)"]},
+  {"kanji":"分","kana":"ふん","meanings":["minute (compteur)"],"note":"ぷん après 1, 3, 4, 6, 8, 10 (いっぷん, さんぷん, よんぷん, ろっぷん, はっぷん, じゅっぷん)"},
+  {"kanji":"秒","kana":"びょう","meanings":["seconde (compteur)"]},
+  {"kanji":"半","kana":"はん","meanings":["demi","et demie (ex. 三時半)"]},
+  {"kanji":"後","kana":"ご","meanings":["après (une durée écoulée, ex. 一時間後)"]},
+  {"kanji":"個","kana":"こ","meanings":["compteur d'objets"],"note":"いっこ, ろっこ, はっこ, じゅっこ ; 何個 = なんこ"}
+]
