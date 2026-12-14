@@ -44,6 +44,13 @@ At the end of a quiz, the failed kanji can be replayed in a new quiz. The
 "Give up" button leaves a running quiz and goes back to the setup screen: the
 answers already given keep their score.
 
+## List
+
+The "Show list" button of the setup screen lists the items of the selected
+categories, weakest first, with their category and their score (`–` if never
+answered). It is built when first shown, kept when hidden, and rebuilt when the
+categories or the scores change.
+
 ## Data
 
 Kanji are added one by one as they are learned in class, by hand or with

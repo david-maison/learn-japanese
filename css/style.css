@@ -241,3 +241,38 @@ button.preset[aria-pressed=true],
 .summary .row {
     margin-top: 1rem;
 }
+
+.show-list {
+    margin-top: 1rem;
+}
+
+.list {
+    margin-top: 1.5rem;
+    overflow-x: auto;
+}
+
+.list p {
+    color: var(--muted);
+}
+
+.list table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.list th,
+.list td {
+    text-align: left;
+    vertical-align: top;
+    padding: .4rem .6rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.list th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.list td:last-child {
+    white-space: nowrap;
+}

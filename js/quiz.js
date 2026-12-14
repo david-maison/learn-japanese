@@ -9,6 +9,7 @@ const INTERVALS = [0, 0, 1, 1, 2, 4, 7, 14, 30, 60, 120];
 //   grade(answer, item): 'good', 'partial' or 'bad',
 //   info(item): HTML of the answer panel,
 //   summary(item): HTML of an item in the summary,
+//   columns, cells(item): header and cells (HTML) of an item in the list,
 //   hint(item) (optional): explains a 'partial' result.
 const EXERCISES = {};
 
@@ -30,7 +31,8 @@ function list(a) {
 // the functions below:
 //   E: the exercise, root: its DOM, cats: its categories (loaded when the tab is
 //   first shown), progress: the progress by item key, S: the running quiz (or
-//   null), total_count: the chosen number of items, failed: items to replay.
+//   null), total_count: the chosen number of items, failed: items to replay,
+//   list_shown / list_built: the list of items is shown / its DOM is up to date.
 
 function $(q, s) {
     return q.root.querySelector(s);
@@ -92,6 +94,7 @@ function renderSetup(q) {
     const custom_count = load(storage_key(q, 'count'), 20);
     $(q, '.count').value = custom_count
     syncPresets(q, custom_count);
+    invalidate_list(q);
 }
 
 function syncPresets(q, n) {
@@ -102,16 +105,88 @@ function syncPresets(q, n) {
     $(q, '.count').classList.toggle('active', !presets.some(function(b) { return b.dataset.n === v; }));
 };
 
-function start(q) {
-    const names = [...q.root.querySelectorAll('.cats input:checked')].map(function(i) { return i.value; });
-    store(storage_key(q, 'selected'), names);
+// Names of the checked categories.
+function selected_names(q) {
+    return [...q.root.querySelectorAll('.cats input:checked')].map(function(i) { return i.value; });
+}
+
+// The items of the given categories, each once, with the names of its categories.
+function selected_items(q, names) {
     const pool = new Map();
     names.forEach(function(n) {
-	q.cats[n].forEach(function(item) { pool.set(q.E.key(item), item); });
+	q.cats[n].forEach(function(item) {
+	    const key = q.E.key(item);
+	    if (!pool.has(key))
+		pool.set(key, { item, cats: [] });
+	    pool.get(key).cats.push(n);
+	});
     });
+    return [...pool.values()];
+}
+
+// The list of items of the selected categories, weakest first. It is built when
+// first shown and kept in the DOM, so hiding it costs nothing.
+function build_list(q) {
+    const E = q.E;
+    const rows = selected_items(q, selected_names(q)).map(function(x) {
+	const p = q.progress[E.key(x.item)];
+	return { x, score: p ? p.s : null };
+    });
+    // An item never answered counts as 0.
+    rows.sort(function(a, b) { return (a.score || 0) - (b.score || 0); });
+    let html = '<p>No category selected.</p>';
+    if (rows.length)
+	html = `<p>${rows.length} ${E.plural}, weakest first.</p><table><thead><tr>`
+	    + E.columns.concat(['Category', 'Score']).map(function(c) { return `<th>${c}</th>`; }).join('')
+	    + '</tr></thead><tbody>'
+	    + rows.map(function(r) {
+		const cells = E.cells(r.x.item).concat([r.x.cats.join(', '), r.score === null ? '–' : `${r.score} / 10`]);
+		return '<tr>' + cells.map(function(c) { return `<td>${c}</td>`; }).join('') + '</tr>';
+	    }).join('')
+	    + '</tbody></table>';
+    $(q, '.list').innerHTML = html;
+    q.list_built = true;
+}
+
+function show_list(q) {
+    if (!q.list_built)
+	build_list(q);
+    $(q, '.list').hidden = false;
+    $(q, '.show-list').textContent = 'Hide list';
+    q.list_shown = true;
+}
+
+function hide_list(q) {
+    $(q, '.list').hidden = true;
+    $(q, '.show-list').textContent = 'Show list';
+    q.list_shown = false;
+}
+
+function toggle_list(q) {
+    if (q.list_shown)
+	hide_list(q);
+    else
+	show_list(q);
+}
+
+// The categories or the scores changed: rebuild the list if it is shown,
+// otherwise forget its DOM so that it is rebuilt when shown again.
+function invalidate_list(q) {
+    if (q.list_shown)
+	build_list(q);
+    else {
+	$(q, '.list').innerHTML = '';
+	q.list_built = false;
+    }
+}
+
+function start(q) {
+    const names = selected_names(q);
+    store(storage_key(q, 'selected'), names);
+    const pool = selected_items(q, names);
     const n = Math.max(1, parseInt(q.total_count) || 20);
-    const items = [...pool.values()].map(function(item) {
-	return { item, r: overdue(q, item) * (.8 + Math.random() * .4) };
+    const items = pool.map(function(x) {
+	return { item: x.item, r: overdue(q, x.item) * (.8 + Math.random() * .4) };
     }).sort(function(a, b) { return b.r - a.r; }).slice(0, n).map(function(x) { return x.item; });
     begin(q, items);
 }
@@ -250,12 +325,18 @@ function finish(q) {
 // Creates the quiz of an exercise inside `root`. Each exercise has its own DOM,
 // state and progress, so a running quiz is kept when switching to another tab.
 function create_quiz(E, root) {
-    const q = { E, root, cats: {}, loaded: false, progress: {}, S: null, total_count: 20, failed: [] };
+    const q = { E, root, cats: {}, loaded: false, progress: {}, S: null, total_count: 20, failed: [], list_shown: false, list_built: false };
     q.progress = load(storage_key(q, 'progress'), {});
     $(q, '.answer').placeholder = E.placeholder;
     $(q, '.count-title').textContent = `Number of ${E.plural}`;
     $(q, '.start').onclick = function() {
 	start(q);
+    };
+    $(q, '.show-list').onclick = function() {
+	toggle_list(q);
+    };
+    $(q, '.cats').onchange = function() {
+	invalidate_list(q);
     };
     $(q, '.give-up').onclick = function() {
 	q.S = null;

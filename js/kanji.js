@@ -63,5 +63,11 @@ EXERCISES.kanji = {
 
     summary: function(k) {
 	return `<span class="jp">${k.character}</span> ${kanji_readings(k).join(', ')} (${k.meanings.join(', ')})`;
+    },
+
+    columns: ['Kanji', "On'yomi", "Kun'yomi", 'Meaning'],
+
+    cells: function(k) {
+        return [`<span class="jp">${k.character}</span>`, list(k.onyomi), list(k.kunyomi), list(k.meanings)];
     }
 };
