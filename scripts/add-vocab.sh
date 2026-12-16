@@ -13,6 +13,7 @@
 # Jisho only gives English meanings: the script shows them and asks for yours
 # (Enter keeps the English ones). If the word (same kanji and kana) is already
 # in the file, the meanings are added to the existing entry.
+# The type of verbs and adjectives (JMdict code, e.g. v1, v5r, adj-i) is added too.
 #
 # Requires: curl and jq. Then run ./make-manifest.sh if you created a new file.
 
@@ -85,6 +86,7 @@ done
 
 # The first form of a result: kanji (unless the word is usually written in kana
 # or is already kana, e.g. katakana words) and kana. Wikipedia senses are ignored.
+# The type of a verb or adjective is the JMdict code of its first such label.
 readonly JQ_DEFS='
 def kana_only: any(.senses[]; (.tags // []) | index("Usually written using kana alone"));
 def form: .japanese[0] as $j
@@ -92,6 +94,26 @@ def form: .japanese[0] as $j
   | {kanji: (if ($j.word // "") == "" or $j.word == $kana or kana_only then null else $j.word end), kana: $kana};
 def meanings: [.senses[] | select((.parts_of_speech // []) | index("Wikipedia definition") | not)][:3]
   | map(.english_definitions[:3] | join(", "));
+def pos_code:
+  if test("^Ichidan verb - kureru") then "v1-s"
+  elif test("^Ichidan verb - zuru") then "vz"
+  elif test("^Ichidan verb") then "v1"
+  elif test("^Godan verb with \u0027(ku|gu|su|tsu|nu|bu|mu|ru|u)\u0027 ending") then
+    ({"u": "u", "ku": "k", "gu": "g", "su": "s", "tsu": "t", "nu": "n", "bu": "b", "mu": "m", "ru": "r"}
+      [capture("^Godan verb with \u0027(?<e>[a-z]+)\u0027 ending").e]) as $c
+    | "v5" + $c + (if test("irregular") then "-i" elif test("special class") then "-s" else "" end)
+  elif test("^Godan verb - Iku/Yuku") then "v5k-s"
+  elif test("^Godan verb - -aru") then "v5aru"
+  elif test("^Suru verb - included") then "vs-i"
+  elif test("^Suru verb - special") then "vs-s"
+  elif test("^Suru verb") then "vs"
+  elif test("^Kuru verb") then "vk"
+  elif test("^I-adjective.*yoi/ii") then "adj-ix"
+  elif test("^I-adjective") then "adj-i"
+  elif test("^Na-adjective") then "adj-na"
+  else null end;
+def type_of: [.senses[] | (.parts_of_speech // []) | map(pos_code) | map(select(. != null)) | select(length > 0)]
+  | (.[0] // []) | .[0];
 '
 
 if ! RESPONSE="$(curl -fsS -G -A "learn-japanese add-vocab.sh" --data-urlencode "keyword=$WORD" "$API")"; then
@@ -110,6 +132,7 @@ if [[ -z "$CHOICE" ]]; then
     | ([if .is_common then "common" else empty end] + (.jlpt // []) | join(", ")) as $tags
     | "\($i + 1)) \($f.kanji // $f.kana)" + (if $f.kanji then " (\($f.kana))" else "" end)
       + (if $tags != "" then "  [\($tags)]" else "" end)
+      + (type_of as $t | if $t then "  \($t)" else "" end)
       + "\n     " + (meanings | join("; "))' <<< "$RESPONSE"
   read -r -p "Number (Enter to cancel): " CHOICE || true
 fi
@@ -119,7 +142,8 @@ if ! [[ "$CHOICE" =~ ^[0-9]+$ ]] || ((CHOICE < 1 || CHOICE > COUNT)); then
 fi
 
 INDEX=$((CHOICE - 1))
-FORM="$(jq -c --argjson i "$INDEX" "$JQ_DEFS"' .data[$i] | form | if .kanji == null then del(.kanji) else . end' <<< "$RESPONSE")"
+FORM="$(jq -c --argjson i "$INDEX" "$JQ_DEFS"' .data[$i] | (form | if .kanji == null then del(.kanji) else . end)
+  + (type_of as $t | if $t then {type: $t} else {} end)' <<< "$RESPONSE")"
 MEANINGS="$(jq -c --argjson i "$INDEX" "$JQ_DEFS"' .data[$i] | meanings' <<< "$RESPONSE")"
 
 ANSWER="$MEANINGS_ARG"
@@ -157,6 +181,7 @@ jq -r --argjson e "$ENTRY" "$JQ_KEY"'
   | (if any(.[]; key == $k)
      then map(if key == $k
               then .meanings = (reduce $e.meanings[] as $m (.meanings; if any(.[]; . == $m) then . else . + [$m] end))
+                | (if .type == null and $e.type != null then .type = $e.type else . end)
               else . end)
      else . + [$e] end)
   | "[\n  " + (map(tojson) | join(",\n  ")) + "\n]"' "$FILE" > "$FILE.tmp"

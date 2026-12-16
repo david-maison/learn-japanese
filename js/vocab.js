@@ -51,9 +51,9 @@ EXERCISES.vocab = {
 	return `<span class="jp">${w.kanji || w.kana}</span> ${vocab_romaji(w)} (${list(w.meanings)})`;
     },
 
-    columns: ['Word', 'Reading', 'Meaning', 'Note'],
+    columns: ['Word', 'Reading', 'Type', 'Meaning', 'Note'],
 
     cells: function(w) {
-        return [`<span class="jp">${w.kanji || w.kana}</span>`, `${w.kana} (${vocab_romaji(w)})`, list(w.meanings), w.note || '–'];
+        return [`<span class="jp">${w.kanji || w.kana}</span>`, `${w.kana} (${vocab_romaji(w)})`, w.type || '–', list(w.meanings), w.note || '–'];
     }
 };

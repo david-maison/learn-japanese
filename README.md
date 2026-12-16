@@ -105,6 +105,17 @@ of both `data/kanji/` and `data/vocab/`.
   pronounced romaji when it differs from the kana spelling: こんにちは is
   spelled `konnichiha` but read `konnichiwa`. It is the one displayed in the
   answer panel, and both are accepted as an answer.
+- `type` (optional) is the part of speech of a verb or an adjective, as a
+  [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) code. It is meant for a
+  conjugation exercise, and the kana alone cannot tell it (食べる is `v1`, 帰る
+  is `v5r`). It is added by `add-vocab.sh`, and can be written by hand:
+  - `v1`: ichidan verb;
+  - `v5u`, `v5k`, `v5g`, `v5s`, `v5t`, `v5n`, `v5b`, `v5m`, `v5r`: godan verb
+    ending in う, く, ぐ, す, つ, ぬ, ぶ, む, る;
+  - `vs`: noun that takes する, `vk`: 来る;
+  - `adj-i`: i-adjective, `adj-na`: na-adjective;
+  - special classes: `v5r-i` (ある), `v5k-s` (行く), `v5u-s`, `v5aru`, `vs-i`,
+    `vs-s`, `v1-s`, `vz`, `adj-ix` (いい).
 - A word is identified by its kanji and kana together. Two meanings of the same
   word go in the same entry (`"meanings": ["a", "b"]`).
 - Alternative spellings are accepted (`si`/`shi`, `tu`/`tsu`, `hu`/`fu`,
@@ -125,7 +136,8 @@ romaji, kana or kanji, and lists the results to choose from.
 
 Options: `-n 1` picks a result without asking, and `-m "eat"` gives
 the meanings directly. If the word (same kanji and kana) is already in
-the file, the meanings are added to the existing entry.
+the file, the meanings are added to the existing entry. The results list shows
+the type found by Jisho (`v1`, `adj-na`...), which is stored with the word.
 
 
 ## Credit
