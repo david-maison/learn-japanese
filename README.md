@@ -139,6 +139,11 @@ the meanings directly. If the word (same kanji and kana) is already in
 the file, the meanings are added to the existing entry. The results list shows
 the type found by Jisho (`v1`, `adj-na`...), which is stored with the word.
 
+To add the type to the words already in a file (one request per word, one
+second apart), use `./add-vocab.sh --fill-types ../data/vocab/N5.json`. Words
+for which Jisho finds no verb or adjective (nouns...) are left unchanged, so
+they are asked again at the next run.
+
 
 ## Credit
 

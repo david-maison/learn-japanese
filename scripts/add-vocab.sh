@@ -4,9 +4,11 @@
 # (unofficial API). The romaji is not stored: the app computes it from the kana.
 #
 # Usage: ./add-vocab.sh [-n NUMBER] [-m MEANINGS] <word> <file.json>
+#        ./add-vocab.sh --fill-types <file.json>
 #   <word>  romaji, kana or kanji (anything you can search on jisho.org)
 #   -n      pick this search result without asking
 #   -m      your meanings, separated by commas, instead of asking for them
+#   --fill-types  add the type of the words of the file that have none
 #   e.g. ./add-vocab.sh taberu ../data/vocab/N5.json
 #        ./add-vocab.sh -m "vélo" jitensha ../data/vocab/N5.json
 #
@@ -22,12 +24,14 @@ set -Eeuo pipefail
 readonly API="${JISHO_API:-https://jisho.org/api/v1/search/words}"
 
 CHOICE=""
+FILL_TYPES=""
 MEANINGS_ARG=""
 WORD=""
 FILE=""
 
 function exit_usage {
   echo "Usage: $0 [-n NUMBER] [-m MEANINGS] <word> <file.json>"
+  echo "       $0 --fill-types <file.json>"
   exit 1
 }
 
@@ -50,6 +54,9 @@ while (( $# > 0 )); do
       MEANINGS_ARG="$2"
       shift
       ;;
+    --fill-types)
+      FILL_TYPES=1
+      ;;
     *)
       if [[ -z "$WORD" ]]; then
         WORD="$1"
@@ -63,11 +70,22 @@ while (( $# > 0 )); do
   shift
 done
 
+# With --fill-types, the only argument is the file.
+if [[ -n "$FILL_TYPES" ]]; then
+  if [[ -n "$FILE" ]]; then
+    echo "Error: Too many arguments"
+    exit_usage
+  fi
+  FILE="$WORD"
+  WORD=""
+fi
+
 readonly MEANINGS_ARG
 readonly WORD
 readonly FILE
+readonly FILL_TYPES
 
-if [[ -z "$WORD" ]]; then
+if [[ -z "$WORD" && -z "$FILL_TYPES" ]]; then
   echo "Error: missing word argument"
   exit 1
 fi
@@ -116,7 +134,56 @@ def type_of: [.senses[] | (.parts_of_speech // []) | map(pos_code) | map(select(
   | (.[0] // []) | .[0];
 '
 
-if ! RESPONSE="$(curl -fsS -G -A "learn-japanese add-vocab.sh" --data-urlencode "keyword=$WORD" "$API")"; then
+# Prints the answer of Jisho for a keyword.
+function search {
+  curl -fsS -G -A "learn-japanese add-vocab.sh" --data-urlencode "keyword=$1" "$API"
+}
+
+# Adds the type of the words of FILE that have none. For each of them, the
+# results of Jisho are searched for the same kanji and kana.
+if [[ -n "$FILL_TYPES" ]]; then
+  if [[ ! -f "$FILE" ]]; then
+    echo "Error: $FILE does not exist."
+    exit 1
+  fi
+  ADDED=0
+  NO_TYPE=0
+  NOT_FOUND=0
+  while IFS= read -r ENTRY; do
+    KANJI="$(jq -r '.kanji // ""' <<< "$ENTRY")"
+    KANA="$(jq -r '.kana' <<< "$ENTRY")"
+    if ! RESPONSE="$(search "${KANJI:-$KANA}")"; then
+      echo "${KANJI:-$KANA}: no answer from jisho.org, skipped."
+      NOT_FOUND=$((NOT_FOUND + 1))
+      continue
+    fi
+    RESULT="$(jq -c --arg kanji "$KANJI" --arg kana "$KANA" "$JQ_DEFS"'
+      [(.data // [])[] | select(any(.japanese[]; (.reading // .word) == $kana and ($kanji == "" or .word == $kanji)))] as $m
+      | {found: ($m | length), type: ([$m[] | type_of | select(. != null)][0])}' <<< "$RESPONSE")"
+    TYPE="$(jq -r '.type // ""' <<< "$RESULT")"
+    if [[ "$(jq -r '.found' <<< "$RESULT")" -eq 0 ]]; then
+      echo "${KANJI:-$KANA}: not found on Jisho, skipped."
+      NOT_FOUND=$((NOT_FOUND + 1))
+    elif [[ -z "$TYPE" ]]; then
+      echo "${KANJI:-$KANA}: no verb or adjective type (noun?)."
+      NO_TYPE=$((NO_TYPE + 1))
+    else
+      jq -r --arg kanji "$KANJI" --arg kana "$KANA" --arg t "$TYPE" '
+        map(if (.kanji // "") == $kanji and .kana == $kana
+            then (if .kanji then {kanji} else {} end) + {kana, type: $t} + del(.kanji, .kana)
+            else . end)
+        | "[\n  " + (map(tojson) | join(",\n  ")) + "\n]"' "$FILE" > "$FILE.tmp"
+      mv "$FILE.tmp" "$FILE"
+      echo "${KANJI:-$KANA}: $TYPE"
+      ADDED=$((ADDED + 1))
+    fi
+    sleep 1
+  done < <(jq -c '.[] | select(.type == null)' "$FILE")
+  echo "Types added: $ADDED, no verb or adjective type: $NO_TYPE, not found: $NOT_FOUND."
+  exit 0
+fi
+
+if ! RESPONSE="$(search "$WORD")"; then
   echo "Error: could not get an answer from jisho.org."
   exit 1
 fi
