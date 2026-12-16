@@ -16,12 +16,14 @@
 # (Enter keeps the English ones). If the word (same kanji and kana) is already
 # in the file, the meanings are added to the existing entry.
 # The type of verbs and adjectives (JMdict code, e.g. v1, v5r, adj-i) is added too.
+# Then the kanji of the word are listed, one per line, with their JLPT level.
 #
 # Requires: curl and jq. Then run ./make-manifest.sh if you created a new file.
 
 set -Eeuo pipefail
 
 readonly API="${JISHO_API:-https://jisho.org/api/v1/search/words}"
+readonly KANJI_API="${KANJI_API:-https://kanjiapi.dev/v1/kanji}"
 
 CHOICE=""
 FILL_TYPES=""
@@ -255,3 +257,17 @@ jq -r --argjson e "$ENTRY" "$JQ_KEY"'
 mv "$FILE.tmp" "$FILE"
 
 echo "$ACTION $(jq -c --argjson e "$ENTRY" "$JQ_KEY"' .[] | select(key == ($e | key))' "$FILE")"
+
+# The kanji of the word (each once) with their JLPT level, according to
+# kanjiapi.dev. It uses the old scale of KANJIDIC: 4 is about N5, 3 N4, 2 N3/N2
+# and 1 N1. "–" means that the kanji is in no JLPT list, "?" that it could not
+# be fetched.
+while IFS= read -r KANJI_CHAR; do
+  LEVEL="?"
+  if INFO="$(curl -fsS -A "learn-japanese add-vocab.sh" "$KANJI_API/$(printf %s "$KANJI_CHAR" | jq -sRr @uri)" 2> /dev/null)"; then
+    LEVEL="$(jq -r '{"4": "N5", "3": "N4", "2": "N3/N2", "1": "N1"}[(.jlpt // 0 | tostring)] // "–"' <<< "$INFO")"
+  fi
+  echo "$KANJI_CHAR $LEVEL"
+done < <(jq -r '(.kanji // "") | explode
+  | map(select(. >= 13312 and . <= 19903 or . >= 19968 and . <= 40959) | [.] | implode)
+  | reduce .[] as $c ([]; if any(.[]; . == $c) then . else . + [$c] end) | .[]' <<< "$ENTRY")

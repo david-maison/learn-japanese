@@ -139,6 +139,12 @@ the meanings directly. If the word (same kanji and kana) is already in
 the file, the meanings are added to the existing entry. The results list shows
 the type found by Jisho (`v1`, `adj-na`...), which is stored with the word.
 
+After adding a word, the script lists the kanji it contains, one per line, with
+their JLPT level according to [kanjiapi.dev](https://kanjiapi.dev) (`日 N5`).
+That data uses the old four-level scale of KANJIDIC: 4 is about N5, 3 N4, 2
+N3/N2 and 1 N1. `–` means that the kanji is in no JLPT list, and `?` that it
+could not be fetched.
+
 To add the type to the words already in a file (one request per word, one
 second apart), use `./add-vocab.sh --fill-types ../data/vocab/N5.json`. Words
 for which Jisho finds no verb or adjective (nouns...) are left unchanged, so
