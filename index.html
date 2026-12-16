@@ -13,6 +13,15 @@
         <button role="tab" data-exercise="kanji" aria-selected="true">Kanji</button>
         <button role="tab" data-exercise="vocab" aria-selected="false">Vocabulary</button>
       </nav>
+      <div class="tools">
+        <button id="export-scores" class="icon" aria-label="Export scores" title="Export all the scores to a JSON file">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </button>
+        <button id="import-scores" class="icon" aria-label="Import scores" title="Import the scores from a JSON file">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
     </header>
     <main></main>
     <template id="exercise-template">
@@ -74,6 +83,7 @@
     <script src="js/quiz.js"></script>
     <script src="js/kanji.js"></script>
     <script src="js/vocab.js"></script>
+    <script src="js/save.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>

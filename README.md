@@ -51,6 +51,14 @@ categories, weakest first, with their category and their score (`–` if never
 answered). It is built when first shown, kept when hidden, and rebuilt when the
 categories or the scores change.
 
+## Save the scores
+
+The two icons at the top right of the page export all the scores (every
+exercise) to a JSON file, and import such a file back, e.g. to move your
+progress to another browser or device. Importing replaces the scores of the
+exercises found in the file and stops the running quizzes. Otherwise the scores
+are only stored in the browser (localStorage).
+
 ## Data
 
 Kanji are added one by one as they are learned in class, by hand or with
@@ -72,6 +80,7 @@ whose entries are mostly taken from JMdict (also EDRDG, same licence).
 - `js/kanji.js`: the Kanji exercise (answer matching, answer panel). A new
   exercise registers itself in `EXERCISES` like this one does.
 - `js/romaji.js`: normalization of romaji answers.
+- `js/save.js`: export and import of the scores.
 - `js/main.js`: creates one quiz per exercise and switches between them with
   the tabs (a running quiz is kept, the tabs only hide and show them).
 

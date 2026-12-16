@@ -28,4 +28,19 @@ document.querySelectorAll('nav [data-exercise]').forEach(function(b) {
     };
 });
 
+document.querySelector('#export-scores').onclick = function() {
+    export_scores(quizzes);
+};
+
+document.querySelector('#import-scores').onclick = function() {
+    document.querySelector('#import-file').click();
+};
+
+document.querySelector('#import-file').onchange = function(e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (file)
+	import_scores(quizzes, file);
+};
+
 select_exercise('kanji');

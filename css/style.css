@@ -276,3 +276,31 @@ button.preset[aria-pressed=true],
 .list td:last-child {
     white-space: nowrap;
 }
+
+.tools {
+    margin-left: auto;
+    display: flex;
+    gap: .3rem;
+}
+
+button.icon {
+    display: flex;
+    padding: .4rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+}
+
+button.icon:hover {
+    color: var(--accent);
+}
+
+.icon svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
