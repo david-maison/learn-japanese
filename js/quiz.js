@@ -10,6 +10,10 @@ const INTERVALS = [0, 0, 1, 1, 2, 4, 7, 14, 30, 60, 120];
 //   info(item): HTML of the answer panel,
 //   summary(item): HTML of an item in the summary,
 //   columns, cells(item): header and cells (HTML) of an item in the list,
+//   caption(item) (optional): small text under the prompt,
+//   categories() (optional): async, returns { category: items } instead of the
+//   JSON files of `dir`; `source` then names where the data comes from,
+//   help(category) (optional): { title, html } shown by the ? button of a category,
 //   hint(item) (optional): explains a 'partial' result.
 const EXERCISES = {};
 
@@ -63,18 +67,33 @@ function show(q, id) {
     ['setup', 'session', 'summary'].forEach(function(i) { $(q, '.' + i).hidden = i !== id; });
 }
 
+// The categories of a folder of JSON files: { file name without .json: items }.
+async function load_dir(dir) {
+    const names = await (await fetch(dir + '/index.json')).json();
+    const c = {};
+    for (const n of names)
+	c[n.replace(/\.json$/, '')] = await (await fetch(dir + '/' + n)).json();
+    return c;
+}
+
 async function load_cats(q) {
     try {
-	const names = await (await fetch(q.E.dir + '/index.json')).json();
-	const c = {};
-	for (const n of names)
-	    c[n.replace(/\.json$/, '')] = await (await fetch(q.E.dir + '/' + n)).json();
-	q.cats = c;
+	q.cats = q.E.categories ? await q.E.categories() : await load_dir(q.E.dir);
     } catch (e) {
 	q.cats = {};
 	$(q, '.error').hidden = false;
-	$(q, '.error').textContent = `Could not load ${q.E.dir}/index.json. Run scripts/make-manifest.sh, and serve the folder over http (not file://).`;
+	$(q, '.error').textContent = q.E.categories
+	    ? `Could not load ${q.E.source}. Check that the files exist, and serve the folder over http (not file://).`
+	    : `Could not load ${q.E.dir}/index.json. Run scripts/make-manifest.sh, and serve the folder over http (not file://).`;
     }
+}
+
+// Opens the help of a category in a dialog.
+function open_help(q, name) {
+    const h = q.E.help(name);
+    $(q, '.dialog-title').textContent = h.title;
+    $(q, '.dialog-body').innerHTML = h.html;
+    $(q, '.help-dialog').showModal();
 }
 
 // Called each time the tab is shown. The first time it loads the data, then the
@@ -94,7 +113,8 @@ function renderSetup(q) {
     const sel = load(storage_key(q, 'selected'), Object.keys(q.cats));
     $(q, '.cats').innerHTML = Object.keys(q.cats).map(function(n) {
 	const due = q.cats[n].filter(function(item) { return overdue(q, item) >= 1; }).length;
-	return `<label><input type="checkbox" value="${n}" ${sel.includes(n) ? 'checked' : ''}> ${n} (${q.cats[n].length} ${q.E.plural}, ${due} due)</label>`;
+	const help = q.E.help ? `<button class="help" data-cat="${n}" aria-label="Rules: ${n}" title="Rules">?</button>` : '';
+	return `<div class="cat"><label><input type="checkbox" value="${n}" ${sel.includes(n) ? 'checked' : ''}> ${n} (${q.cats[n].length} ${q.E.plural}, ${due} due)</label>${help}</div>`;
     }).join('');
     const custom_count = load(storage_key(q, 'count'), 20);
     $(q, '.count').value = custom_count
@@ -216,6 +236,7 @@ function ask(q) {
     $(q, '.prompt').textContent = q.E.prompt(S.cur);
     $(q, '.prompt').style.fontSize = q.E.size;
     $(q, '.prompt').className = 'prompt';
+    $(q, '.caption').textContent = q.E.caption ? q.E.caption(S.cur) : '';
     Object.assign($(q, '.answer'), { value: '', readOnly: false });
     $(q, '.submit').textContent = 'Submit';
     Object.assign($(q, '.idk'), { textContent: "I don't know", hidden: false });
@@ -338,6 +359,18 @@ function create_quiz(E, root) {
     $(q, '.count-title').textContent = `Number of ${E.plural}`;
     $(q, '.start').onclick = function() {
 	start(q);
+    };
+    $(q, '.cats').onclick = function(e) {
+	const b = e.target.closest('.help');
+	if (b)
+	    open_help(q, b.dataset.cat);
+    };
+    $(q, '.dialog-close').onclick = function() {
+	$(q, '.help-dialog').close();
+    };
+    $(q, '.help-dialog').onclick = function(e) {
+	if (e.target === e.currentTarget)
+	    e.currentTarget.close();
     };
     $(q, '.show-list').onclick = function() {
 	toggle_list(q);

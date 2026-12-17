@@ -52,6 +52,7 @@
         <div class="split">
           <div class="panel">
             <div class="prompt" lang="ja"></div>
+            <div class="caption"></div>
             <input class="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Reading in romaji">
             <div class="row">
               <button class="submit primary">Submit</button>
@@ -78,6 +79,14 @@
           <button class="again primary">New session</button>
         </div>
       </section>
+
+      <dialog class="help-dialog">
+        <div class="dialog-head">
+          <h2 class="dialog-title"></h2>
+          <button class="dialog-close icon" aria-label="Close">✕</button>
+        </div>
+        <div class="dialog-body"></div>
+      </dialog>
     </template>
     <script src="js/romaji.js"></script>
     <script src="js/quiz.js"></script>
