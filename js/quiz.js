@@ -27,6 +27,11 @@ function list(a) {
     return (a || []).join(', ') || '–';
 }
 
+// A small bar for a score from 0 to 10, red to green.
+function score_bar(s) {
+    return `<span class="sbar" title="${s} / 10"><i style="--s:${s}"></i></span>`;
+}
+
 // The state of a quiz is an object `q` created by create_quiz() and passed to
 // the functions below:
 //   E: the exercise, root: its DOM, cats: its categories (loaded when the tab is
@@ -140,7 +145,8 @@ function build_list(q) {
 	    + E.columns.concat(['Category', 'Score']).map(function(c) { return `<th>${c}</th>`; }).join('')
 	    + '</tr></thead><tbody>'
 	    + rows.map(function(r) {
-		const cells = E.cells(r.x.item).concat([r.x.cats.join(', '), r.score === null ? '–' : `${r.score} / 10`]);
+		const score = r.score === null ? '–' : `<span class="meter">${score_bar(r.score)}<span>${r.score} / 10</span></span>`;
+		const cells = E.cells(r.x.item).concat([r.x.cats.join(', '), score]);
 		return '<tr>' + cells.map(function(c) { return `<td>${c}</td>`; }).join('') + '</tr>';
 	    }).join('')
 	    + '</tbody></table>';
@@ -285,13 +291,14 @@ function apply(q, res) {
     $(q, '.idk').textContent = res === 'good' ? 'Mark as incorrect' : 'Mark as correct';
     const classes = { good: 'ok', bad: 'ko', partial: 'partial' };
     const titles = { good: 'Correct', bad: 'Incorrect', partial: 'Almost' };
-    const colors = { good: 'good', bad: 'bad', partial: 'warn' };
-    let note = `Score ${p.s} / 10`;
+    const marks = { good: '〇', bad: '✕', partial: '△' };
+    let note = '';
     if (res === 'partial' && q.E.hint)
-	note = q.E.hint(item);
+	note = `<em>${q.E.hint(item)}</em>`;
     $(q, '.prompt').className = 'prompt ' + classes[res];
-    $(q, '.info').innerHTML = `<h3 class="${colors[res]}">${titles[res]}</h3>`
-	+ `<p>${note}</p>`
+    $(q, '.info').innerHTML = `<div class="banner ${classes[res]}"><span class="mark" lang="ja">${marks[res]}</span>`
+	+ `<span class="txt">${titles[res]}${note}</span>`
+	+ `<span class="meter">${score_bar(p.s)}<span>${p.s} / 10</span></span></div>`
 	+ q.E.info(item);
     stats(q);
 }

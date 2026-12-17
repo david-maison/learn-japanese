@@ -56,9 +56,19 @@ EXERCISES.kanji = {
 	return `Not counted, score unchanged. Separate the okurigana with a dot (${dotted.join(', ')}) or answer with the part before the dot only.`;
     },
 
+    // The readings with their badge (訓 kun'yomi, 音 on'yomi) and the meaning.
+    // The okurigana of a kun'yomi (after the dot) is displayed lighter.
     info: function(k) {
-	return `<dl><dt>On'yomi</dt><dd>${list(k.onyomi)}</dd><dt>Kun'yomi</dt><dd>${list(k.kunyomi)}</dd>`
-	    + `<dt>Meaning</dt><dd>${list(k.meanings)}</dd></dl>`;
+	function row(cls, label, readings) {
+	    if (!readings || !readings.length)
+		return '';
+	    const vals = readings.map(function(r) {
+		return `<span class="romaji">${r.replace(/\.(.*)$/, '<span class="oku">.$1</span>')}</span>`;
+	    }).join('');
+	    return `<div class="reading"><span class="rlabel ${cls}" lang="ja">${label}</span><div class="rvals">${vals}</div></div>`;
+	}
+	return `<div class="readings">${row('k', '訓', k.kunyomi)}${row('o', '音', k.onyomi)}</div>`
+	    + `<div class="sense">${list(k.meanings)}</div>`;
     },
 
     summary: function(k) {

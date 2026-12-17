@@ -40,11 +40,13 @@ EXERCISES.vocab = {
     },
 
     info: function(w) {
-	let html = `<dl><dt>Reading</dt><dd>${w.kana} (${vocab_romaji(w)})</dd>`
-	    + `<dt>Meaning</dt><dd>${list(w.meanings)}</dd>`;
+	let html = `<div class="word-reading"><span class="kana" lang="ja">${w.kana}</span>`
+	    + `<span class="romaji">${vocab_romaji(w)}</span>`
+	    + (w.type ? `<span class="tag" title="Part of speech (JMdict code)">${w.type}</span>` : '') + '</div>'
+	    + `<div class="sense">${list(w.meanings)}</div>`;
 	if (w.note)
-	    html += `<dt>Note</dt><dd>${w.note}</dd>`;
-	return html + '</dl>';
+	    html += `<div class="note"><h3>Note</h3><p>${w.note}</p></div>`;
+	return html;
     },
 
     summary: function(w) {
