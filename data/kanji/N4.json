@@ -32,7 +32,6 @@
   {"character":"牛","onyomi":["gyuu"],"kunyomi":["ushi"],"meanings":["vache","bœuf"]},
   {"character":"動","onyomi":["dou"],"kunyomi":["ugo.ku"],"meanings":["bouger"]},
   {"character":"物","onyomi":["butsu","motsu"],"kunyomi":["mono"],"meanings":["chose","objet"]},
-  {"character":"楽","onyomi":["gaku","raku"],"kunyomi":["tano.shii"],"meanings":["agréable","musique"]},
   {"character":"不","onyomi":["fu","bu"],"kunyomi":[],"meanings":["non-","in- (préfixe négatif)"]},
   {"character":"切","onyomi":["setsu","sai"],"kunyomi":["ki.ru"],"meanings":["couper","ardent"]},
   {"character":"有","onyomi":["yuu","u"],"kunyomi":["a.ru"],"meanings":["avoir","exister"]},
@@ -53,7 +52,6 @@
   {"character":"思","onyomi":["shi"],"kunyomi":["omo.u"],"meanings":["penser"]},
   {"character":"野","onyomi":["ya"],"kunyomi":["no"],"meanings":["plaine","sauvage"]},
   {"character":"飯","onyomi":["han"],"kunyomi":["meshi"],"meanings":["riz cuit","repas"]},
-  {"character":"音","onyomi":["on"],"kunyomi":["oto"],"meanings":["son","bruit"]},
   {"character":"館","onyomi":["kan"],"kunyomi":["yakata"],"meanings":["bâtiment","édifice"]},
   {"character":"計","onyomi":["kei"],"kunyomi":["haka.ru"],"meanings":["mesurer","compter"]},
   {"character":"会","onyomi":["kai"],"kunyomi":["a.u"],"meanings":["rencontrer","réunion"]},
@@ -65,5 +63,10 @@
   {"character":"住","onyomi":["juu"],"kunyomi":["su.mu"],"meanings":["habiter"]},
   {"character":"持","onyomi":["ji"],"kunyomi":["mo.tsu"],"meanings":["tenir","porter","posséder"]},
   {"character":"私","onyomi":["shi"],"kunyomi":["watashi","watakushi"],"meanings":["je","moi","privé"]},
-  {"character":"田","onyomi":["den"],"kunyomi":["ta"],"meanings":["rizière","champ"]}
+  {"character":"田","onyomi":["den"],"kunyomi":["ta"],"meanings":["rizière","champ"]},
+  {"character":"悲","onyomi":["hi"],"kunyomi":["kana.shii","kana.shimu"],"meanings":["triste","regret"]},
+  {"character":"遠","onyomi":["en","on"],"kunyomi":["too.i"],"meanings":["loin"]},
+  {"character":"働","onyomi":["dou"],"kunyomi":["hatara.ku"],"meanings":["travailler"]},
+  {"character":"箱","onyomi":["sou"],"kunyomi":["hako"],"meanings":["boîte","coffre"]},
+  {"character":"次","onyomi":["ji","shi"],"kunyomi":["tsu.gu","tsugi"],"meanings":["suivant"]}
 ]

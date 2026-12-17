@@ -23,5 +23,11 @@
   {"kanji":"有名","kana":"ゆうめい","type":"adj-na","meanings":["célèbre"],"note":"adjectif en -na"},
   {"kanji":"好き","kana":"すき","type":"adj-na","meanings":["aimer","apprécier"],"note":"adjectif en -na"},
   {"kanji":"大好き","kana":"だいすき","type":"adj-na","meanings":["adorer","aimer beaucoup"],"note":"adjectif en -na"},
-  {"kanji":"元気","kana":"げんき","type":"adj-na","meanings":["en forme"],"note":"adjectif en -na"}
+  {"kanji":"元気","kana":"げんき","type":"adj-na","meanings":["en forme"],"note":"adjectif en -na"},
+  {"kanji":"新しい","kana":"あたらしい","type":"adj-i","meanings":["nouveau"]},
+  {"kanji":"古い","kana":"ふるい","type":"adj-i","meanings":["ancien"]},
+  {"kanji":"悲しい","kana":"かなしい","type":"adj-i","meanings":["triste"]},
+  {"kanji":"近い","kana":"ちかい","type":"adj-i","meanings":["proche"]},
+  {"kanji":"遠い","kana":"とおい","type":"adj-i","meanings":["lointain"]},
+  {"kanji":"無理","kana":"むり","type":"adj-na","meanings":["impossible"]}
 ]

@@ -75,5 +75,13 @@
   {"character":"西","onyomi":["sei","sai"],"kunyomi":["nishi"],"meanings":["ouest"]},
   {"character":"南","onyomi":["nan"],"kunyomi":["minami"],"meanings":["sud"]},
   {"character":"北","onyomi":["hoku"],"kunyomi":["kita"],"meanings":["nord"]},
-  {"character":"午","onyomi":["go"],"kunyomi":[],"meanings":["midi"]}
+  {"character":"午","onyomi":["go"],"kunyomi":[],"meanings":["midi"]},
+  {"character":"新","onyomi":["shin"],"kunyomi":["atara.shii","ara.ta","ara","nii"],"meanings":["nouveau"]},
+  {"character":"古","onyomi":["ko"],"kunyomi":["furu.i","furu","furu.su"],"meanings":["vieux"]},
+  {"character":"近","onyomi":["kin","kon"],"kunyomi":["chika.i"],"meanings":["proche"]},
+  {"character":"理","onyomi":["ri"],"kunyomi":["kotowari"],"meanings":["logique","raison","justice","vérité"]},
+  {"character":"意","onyomi":["i"],"kunyomi":[],"meanings":["idée","esprit","pensée"]},
+  {"character":"味","onyomi":["mi"],"kunyomi":["aji","aji.wau"],"meanings":["goût"]},
+  {"character":"音","onyomi":["on","in","-non"],"kunyomi":["oto","ne"],"meanings":["son", "bruit"]},
+  {"character":"楽","onyomi":["gaku","raku","gou"],"kunyomi":["tano.shii","tano.shimu","kono.mu"],"meanings":["agréable","musique"]}
 ]

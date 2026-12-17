@@ -91,5 +91,9 @@
   {"kanji":"一人","kana":"ひとり","meanings":["une personne","seul"]},
   {"kanji":"二人","kana":"ふたり","meanings":["deux personnes"]},
   {"kanji":"出身","kana":"しゅっしん","meanings":["origine (d'une personne)"]},
-  {"kanji":"橋","kana":"はし","meanings":["pont"],"note":"≠ 箸 (baguettes)"}
+  {"kanji":"橋","kana":"はし","meanings":["pont"],"note":"≠ 箸 (baguettes)"},
+  {"kanji":"意味","kana":"いみ","type":"vs","meanings":["signification"]},
+  {"kanji":"箱","kana":"はこ","meanings":["boîte"]},
+  {"kanji":"音楽","kana":"おんがく","meanings":["musique"]},
+  {"kanji":"次","kana":"つぎ","meanings":["suivant"]}
 ]

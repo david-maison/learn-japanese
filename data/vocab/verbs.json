@@ -29,5 +29,6 @@
   {"kanji":"住む","kana":"すむ","type":"v5m","meanings":["habiter"]},
   {"kanji":"入る","kana":"はいる","type":"v5r","meanings":["entrer"]},
   {"kanji":"出る","kana":"でる","type":"v1","meanings":["sortir"]},
-  {"kanji":"持つ","kana":"もつ","type":"v5t","meanings":["avoir","posséder","tenir","porter"]}
+  {"kanji":"持つ","kana":"もつ","type":"v5t","meanings":["avoir","posséder","tenir","porter"]},
+  {"kanji":"働く","kana":"はたらく","type":"v5k","meanings":["travailler"]}
 ]
