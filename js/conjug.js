@@ -1,0 +1,156 @@
+// Conjugation exercise: type the romaji of a verb in a given form. The verbs come
+// from the files listed in data/conjug.json, the categories are the forms. A
+// question is a (verb, form) pair, scored on its own.
+
+// The last kana of a godan verb -> the same row in い (stem of the ます form).
+const CONJUG_I_ROW = {
+    'う': 'い',
+    'く': 'き',
+    'ぐ': 'ぎ',
+    'す': 'し',
+    'つ': 'ち',
+    'ぬ': 'に',
+    'ぶ': 'び',
+    'む': 'み',
+    'る': 'り'
+};
+
+// The verb types (JMdict codes, see the `type` of a word) that can be conjugated.
+const CONJUG_TYPES = ['v1', 'v1-s', 'v5u', 'v5k', 'v5g', 'v5s', 'v5t', 'v5n', 'v5b', 'v5m', 'v5r',
+    'v5r-i', 'v5k-s', 'v5u-s', 'v5aru', 'vs', 'vs-i', 'vs-s', 'vk', 'vz'];
+
+// The forms. conjugate(kana, type) is the conjugated form of a verb given its
+// dictionary form in kana, or null if it does not fit its type. `rules` are shown
+// by the help button, for each kind of verb (`types`).
+const CONJUG_FORMS = [
+    {
+	id: 'masu',
+	label: 'ます form',
+	intro: 'The polite form (present, affirmative) is made from the dictionary form.',
+	conjugate: function(kana, type) {
+	    const stem = kana.slice(0, -1);
+	    const last = kana.slice(-1);
+	    if (type.startsWith('v1'))
+		return last === 'る' ? stem + 'ます' : null;
+	    if (type === 'v5aru')
+		return last === 'る' ? stem + 'います' : null;
+	    if (type.startsWith('v5'))
+		return CONJUG_I_ROW[last] ? stem + CONJUG_I_ROW[last] + 'ます' : null;
+	    if (type === 'vk')
+		return kana.endsWith('くる') ? kana.slice(0, -2) + 'きます' : null;
+	    if (type === 'vz')
+		return kana.endsWith('ずる') ? kana.slice(0, -2) + 'じます' : null;
+	    if (type.startsWith('vs'))
+		return kana.endsWith('する') ? kana.slice(0, -2) + 'します' : null;
+	    return null;
+	},
+	rules: [
+	    { who: 'Ichidan verbs', types: ['v1', 'v1-s'], rule: 'drop る, add ます.', ex: ['たべる', 'たべます'] },
+	    { who: 'Godan verbs', types: ['v5u', 'v5k', 'v5g', 'v5s', 'v5t', 'v5n', 'v5b', 'v5m', 'v5r', 'v5r-i', 'v5k-s', 'v5u-s'],
+	      rule: 'change the last kana to its い sound (う→い, く→き, ぐ→ぎ, す→し, つ→ち, ぬ→に, ぶ→び, む→み, る→り), add ます.',
+	      ex: ['のむ', 'のみます'] },
+	    { who: 'Godan verbs in -aru (いらっしゃる, くださる, なさる...)', types: ['v5aru'], rule: 'る becomes い, add ます.',
+	      ex: ['くださる', 'くださいます'] },
+	    { who: 'する, and nouns + する', types: ['vs', 'vs-i', 'vs-s'], rule: 'する becomes します.',
+	      ex: ['べんきょうする', 'べんきょうします'] },
+	    { who: 'くる (来る)', types: ['vk'], rule: 'くる becomes きます.', ex: ['くる', 'きます'] },
+	    { who: 'ずる verbs', types: ['vz'], rule: 'ずる becomes じます.', ex: ['しんずる', 'しんじます'] }
+	]
+    }
+];
+
+function conjug_form(id) {
+    return CONJUG_FORMS.find(function(f) { return f.id === id; });
+}
+
+// A question for a word and a form, or null if the word is not a verb that can
+// be conjugated. A noun that takes する is asked with する.
+function conjug_item(w, form) {
+    if (!CONJUG_TYPES.includes(w.type))
+	return null;
+    const suffix = w.type === 'vs' ? 'する' : '';
+    const kana = w.kana + suffix;
+    const answer = form.conjugate(kana, w.type);
+    if (!answer)
+	return null;
+    return { word: w, form: form.id, text: (w.kanji || w.kana) + suffix, kana, answer };
+}
+
+async function conjug_categories() {
+    const settings = await (await fetch('data/conjug.json')).json();
+    const words = new Map();
+    for (const file of settings.verbs)
+	(await (await fetch(file)).json()).forEach(function(w) { words.set((w.kanji || '') + '|' + w.kana, w); });
+    const skipped = [...words.values()].filter(function(w) { return !CONJUG_TYPES.includes(w.type); });
+    if (skipped.length)
+	console.warn(`${skipped.length} word(s) skipped, no verb type: ${skipped.map(function(w) { return w.kanji || w.kana; }).join(' ')}`);
+    const cats = {};
+    CONJUG_FORMS.forEach(function(form) {
+	cats[form.label] = [...words.values()].map(function(w) { return conjug_item(w, form); }).filter(Boolean);
+    });
+    return cats;
+}
+
+// The rule of a form that applies to a verb type.
+function conjug_rule(form, type) {
+    return form.rules.find(function(r) { return r.types.includes(type); });
+}
+
+EXERCISES.conj = {
+    id: 'conj',
+    label: 'Conjugation',
+    plural: 'verbs',
+    source: 'data/conjug.json',
+    placeholder: 'Conjugated verb in romaji',
+    size: '3rem',
+    categories: conjug_categories,
+
+    key: function(c) {
+	return `${c.word.kanji || ''}|${c.word.kana}#${c.form}`;
+    },
+
+    prompt: function(c) {
+	return c.text;
+    },
+
+    caption: function(c) {
+	return '→ ' + conjug_form(c.form).label;
+    },
+
+    grade: function(answer, c) {
+	return vocab_norm(answer) === vocab_norm(kana_to_romaji(c.answer)) ? 'good' : 'bad';
+    },
+
+    info: function(c) {
+	const r = conjug_rule(conjug_form(c.form), c.word.type);
+	return `<div class="word-reading"><span class="kana" lang="ja">${c.answer}</span>`
+	    + `<span class="romaji">${kana_to_romaji(c.answer)}</span></div>`
+	    + `<div class="sense">${list(c.word.meanings)}</div>`
+	    + `<div class="note"><h3>Rule</h3><p>${r.who}: ${r.rule}</p>`
+	    + `<p><span class="jp">${c.kana} → ${c.answer}</span></p></div>`;
+    },
+
+    summary: function(c) {
+	return `<span class="jp">${c.text}</span> ${c.answer} (${kana_to_romaji(c.answer)})`;
+    },
+
+    columns: ['Verb', 'Answer', 'Type'],
+
+    cells: function(c) {
+	return [`<span class="jp">${c.text}</span>`, `${c.answer} (${kana_to_romaji(c.answer)})`, c.word.type];
+    },
+
+    // The rules of a form (the category is its label) for each kind of verb.
+    help: function(label) {
+	const form = CONJUG_FORMS.find(function(f) { return f.label === label; });
+	const rows = form.rules.map(function(r) {
+	    return `<tr><td>${r.who}<br><small>${r.types.join(', ')}</small></td><td>${r.rule}</td>`
+		+ `<td><span class="jp">${r.ex[0]}</span> → <span class="jp">${r.ex[1]}</span>`
+		+ `<span class="rom">${kana_to_romaji(r.ex[0])} → ${kana_to_romaji(r.ex[1])}</span></td></tr>`;
+	}).join('');
+	return {
+	    title: label,
+	    html: `<p>${form.intro}</p><table><thead><tr><th>Verb</th><th>Rule</th><th>Example</th></tr></thead><tbody>${rows}</tbody></table>`
+	};
+    }
+};

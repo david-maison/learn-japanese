@@ -520,6 +520,14 @@ input.answer {
     font-size: .9rem;
 }
 
+.note p + p {
+    margin-top: .4rem;
+}
+
+.note .jp {
+    font-size: 1.05rem;
+}
+
 /* Summary and list */
 .summary .score {
     font-size: 1.05rem;
@@ -650,7 +658,7 @@ button.help {
 }
 
 .help-dialog {
-    width: min(38rem, 92vw);
+    width: min(42rem, 94vw);
     max-height: 85vh;
     padding: 0;
     border: 1px solid var(--line);
@@ -716,4 +724,18 @@ button.dialog-close {
 
 .dialog-body p {
     margin: 0 0 .9rem;
+}
+
+.dialog-body small {
+    color: var(--faint);
+}
+
+.dialog-body .jp {
+    font-size: 1.05rem;
+}
+
+.dialog-body .rom {
+    display: block;
+    font-size: .8rem;
+    color: var(--soft);
 }

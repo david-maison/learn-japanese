@@ -44,6 +44,24 @@ At the end of a quiz, the failed kanji can be replayed in a new quiz. The
 "Give up" button leaves a running quiz and goes back to the setup screen: the
 answers already given keep their score.
 
+## Conjugation
+
+The Conjugation exercise asks for a verb in a given form, typed in romaji
+(`食べる` + ます form: `tabemasu`). A question is a (verb, form) pair, scored on
+its own. The categories of the setup screen are the forms; the `?` button next
+to each form opens its rules for each kind of verb.
+
+The verbs come from the files listed in `data/conjug.json`:
+
+```
+{ "verbs": ["data/vocab/verbs.json"] }
+```
+
+Only words with a verb `type` (`v1`, `v5k`, `vs`, `vk`...) are used: the others
+are skipped, with a warning in the browser console. A noun with the type `vs`
+is asked with する (`勉強する`). To add a form, add an entry to `CONJUG_FORMS` in
+`js/conjug.js`: its label, the function that conjugates, and its rules.
+
 ## List
 
 The "Show list" button of the setup screen lists the items of the selected
@@ -80,6 +98,7 @@ whose entries are mostly taken from JMdict (also EDRDG, same licence).
 - `js/kanji.js`: the Kanji exercise (answer matching, answer panel). A new
   exercise registers itself in `EXERCISES` like this one does.
 - `js/romaji.js`: normalization of romaji answers.
+- `js/conjug.js`: the Conjugation exercise (forms and their rules).
 - `js/save.js`: export and import of the scores.
 - `js/main.js`: creates one quiz per exercise and switches between them with
   the tabs (a running quiz is kept, the tabs only hide and show them).
