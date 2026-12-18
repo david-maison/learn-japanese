@@ -15,6 +15,19 @@ const CONJUG_I_ROW = {
     'る': 'り'
 };
 
+// The last kana of a godan verb -> the same row in あ (stem of the ない form).
+const CONJUG_A_ROW = {
+    'う': 'わ',
+    'く': 'か',
+    'ぐ': 'が',
+    'す': 'さ',
+    'つ': 'た',
+    'ぬ': 'な',
+    'ぶ': 'ば',
+    'む': 'ま',
+    'る': 'ら'
+};
+
 // The verb types (JMdict codes, see the `type` of a word) that can be conjugated.
 const CONJUG_TYPES = ['v1', 'v1-s', 'v5u', 'v5k', 'v5g', 'v5s', 'v5t', 'v5n', 'v5b', 'v5m', 'v5r',
     'v5r-i', 'v5k-s', 'v5u-s', 'v5aru', 'vs', 'vs-i', 'vs-s', 'vk', 'vz'];
@@ -110,6 +123,25 @@ function conjug_ta_te_rules(te) {
     ];
 }
 
+// The plain negative.
+function conjug_nai(kana, type) {
+    const stem = kana.slice(0, -1);
+    const last = kana.slice(-1);
+    if (type.startsWith('v1'))
+	return last === 'る' ? stem + 'ない' : null;
+    if (type === 'v5r-i')
+	return kana.endsWith('ある') ? kana.slice(0, -2) + 'ない' : null;
+    if (type.startsWith('v5'))
+	return CONJUG_A_ROW[last] ? stem + CONJUG_A_ROW[last] + 'ない' : null;
+    if (type === 'vk')
+	return kana.endsWith('くる') ? kana.slice(0, -2) + 'こない' : null;
+    if (type === 'vz')
+	return kana.endsWith('ずる') ? kana.slice(0, -2) + 'じない' : null;
+    if (type.startsWith('vs'))
+	return kana.endsWith('する') ? kana.slice(0, -2) + 'しない' : null;
+    return null;
+}
+
 // The forms. conjugate(kana, type) is the conjugated form of a verb given its
 // dictionary form in kana, or null if it does not fit its type. `rules` are shown
 // by the help button, for each kind of verb (`types`).
@@ -149,6 +181,23 @@ const CONJUG_FORMS = [
 	    return conjug_ta_te(kana, type, true);
 	},
 	rules: conjug_ta_te_rules(true)
+    },
+    {
+	id: 'nai',
+	label: 'ない form',
+	intro: 'The plain negative (present).',
+	conjugate: conjug_nai,
+	rules: [
+	    { who: 'Ichidan verbs', types: ['v1', 'v1-s'], rule: 'drop る, add ない.', ex: ['たべる', 'たべない'] },
+	    { who: 'Godan verbs', types: ['v5u', 'v5k', 'v5g', 'v5s', 'v5t', 'v5n', 'v5b', 'v5m', 'v5r', 'v5k-s', 'v5u-s', 'v5aru'],
+	      rule: 'change the last kana to its あ sound (う→わ, く→か, ぐ→が, す→さ, つ→た, ぬ→な, ぶ→ば, む→ま, る→ら), add ない. Careful: う becomes わ, not あ.',
+	      ex: ['のむ', 'のまない'] },
+	    { who: 'ある', types: ['v5r-i'], rule: 'the negative of ある is simply ない.', ex: ['ある', 'ない'] },
+	    { who: 'する, and nouns + する', types: ['vs', 'vs-i', 'vs-s'], rule: 'する becomes しない.',
+	      ex: ['べんきょうする', 'べんきょうしない'] },
+	    { who: 'くる (来る)', types: ['vk'], rule: 'くる becomes こない.', ex: ['くる', 'こない'] },
+	    { who: 'ずる verbs', types: ['vz'], rule: 'ずる becomes じない.', ex: ['しんずる', 'しんじない'] }
+	]
     }
 ];
 

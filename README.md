@@ -49,7 +49,7 @@ answers already given keep their score.
 The Conjugation exercise asks for a verb in a given form, typed in romaji
 (`食べる` + ます form: `tabemasu`). A question is a (verb, form) pair, scored on
 its own. The categories of the setup screen are the forms; the `?` button next
-to each form opens its rules for each kind of verb. The forms are: ます, ましょう, た, て.
+to each form opens its rules for each kind of verb. The forms are: ます, ましょう, た, て, ない.
 
 The verbs come from the files listed in `data/conjug.json`:
 
