@@ -140,6 +140,15 @@ const CONJUG_FORMS = [
 	    return conjug_ta_te(kana, type, false);
 	},
 	rules: conjug_ta_te_rules(false)
+    },
+    {
+	id: 'te',
+	label: 'て form',
+	intro: 'The て form links verbs and is used in many patterns (〜てください "please", 〜ている "is doing"...). It is made like the た form, with て/で instead of た/だ.',
+	conjugate: function(kana, type) {
+	    return conjug_ta_te(kana, type, true);
+	},
+	rules: conjug_ta_te_rules(true)
     }
 ];
 
