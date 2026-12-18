@@ -19,6 +19,40 @@ const CONJUG_I_ROW = {
 const CONJUG_TYPES = ['v1', 'v1-s', 'v5u', 'v5k', 'v5g', 'v5s', 'v5t', 'v5n', 'v5b', 'v5m', 'v5r',
     'v5r-i', 'v5k-s', 'v5u-s', 'v5aru', 'vs', 'vs-i', 'vs-s', 'vk', 'vz'];
 
+// The polite forms (ます, ましょう): the stem of the ます form and an ending.
+function conjug_polite(kana, type, ending) {
+    const stem = kana.slice(0, -1);
+    const last = kana.slice(-1);
+    if (type.startsWith('v1'))
+	return last === 'る' ? stem + ending : null;
+    if (type === 'v5aru')
+	return last === 'る' ? stem + 'い' + ending : null;
+    if (type.startsWith('v5'))
+	return CONJUG_I_ROW[last] ? stem + CONJUG_I_ROW[last] + ending : null;
+    if (type === 'vk')
+	return kana.endsWith('くる') ? kana.slice(0, -2) + 'き' + ending : null;
+    if (type === 'vz')
+	return kana.endsWith('ずる') ? kana.slice(0, -2) + 'じ' + ending : null;
+    if (type.startsWith('vs'))
+	return kana.endsWith('する') ? kana.slice(0, -2) + 'し' + ending : null;
+    return null;
+}
+
+function conjug_polite_rules(ending) {
+    return [
+	{ who: 'Ichidan verbs', types: ['v1', 'v1-s'], rule: `drop る, add ${ending}.`, ex: ['たべる', 'たべ' + ending] },
+	{ who: 'Godan verbs', types: ['v5u', 'v5k', 'v5g', 'v5s', 'v5t', 'v5n', 'v5b', 'v5m', 'v5r', 'v5r-i', 'v5k-s', 'v5u-s'],
+	  rule: `change the last kana to its い sound (う→い, く→き, ぐ→ぎ, す→し, つ→ち, ぬ→に, ぶ→び, む→み, る→り), add ${ending}.`,
+	  ex: ['のむ', 'のみ' + ending] },
+	{ who: 'Godan verbs in -aru (いらっしゃる, くださる, なさる...)', types: ['v5aru'], rule: `る becomes い, add ${ending}.`,
+	  ex: ['くださる', 'ください' + ending] },
+	{ who: 'する, and nouns + する', types: ['vs', 'vs-i', 'vs-s'], rule: `する becomes し${ending}.`,
+	  ex: ['べんきょうする', 'べんきょうし' + ending] },
+	{ who: 'くる (来る)', types: ['vk'], rule: `くる becomes き${ending}.`, ex: ['くる', 'き' + ending] },
+	{ who: 'ずる verbs', types: ['vz'], rule: `ずる becomes じ${ending}.`, ex: ['しんずる', 'しんじ' + ending] }
+    ];
+}
+
 // The forms. conjugate(kana, type) is the conjugated form of a verb given its
 // dictionary form in kana, or null if it does not fit its type. `rules` are shown
 // by the help button, for each kind of verb (`types`).
@@ -28,34 +62,18 @@ const CONJUG_FORMS = [
 	label: 'ます form',
 	intro: 'The polite form (present, affirmative) is made from the dictionary form.',
 	conjugate: function(kana, type) {
-	    const stem = kana.slice(0, -1);
-	    const last = kana.slice(-1);
-	    if (type.startsWith('v1'))
-		return last === 'る' ? stem + 'ます' : null;
-	    if (type === 'v5aru')
-		return last === 'る' ? stem + 'います' : null;
-	    if (type.startsWith('v5'))
-		return CONJUG_I_ROW[last] ? stem + CONJUG_I_ROW[last] + 'ます' : null;
-	    if (type === 'vk')
-		return kana.endsWith('くる') ? kana.slice(0, -2) + 'きます' : null;
-	    if (type === 'vz')
-		return kana.endsWith('ずる') ? kana.slice(0, -2) + 'じます' : null;
-	    if (type.startsWith('vs'))
-		return kana.endsWith('する') ? kana.slice(0, -2) + 'します' : null;
-	    return null;
+	    return conjug_polite(kana, type, 'ます');
 	},
-	rules: [
-	    { who: 'Ichidan verbs', types: ['v1', 'v1-s'], rule: 'drop る, add ます.', ex: ['たべる', 'たべます'] },
-	    { who: 'Godan verbs', types: ['v5u', 'v5k', 'v5g', 'v5s', 'v5t', 'v5n', 'v5b', 'v5m', 'v5r', 'v5r-i', 'v5k-s', 'v5u-s'],
-	      rule: 'change the last kana to its い sound (う→い, く→き, ぐ→ぎ, す→し, つ→ち, ぬ→に, ぶ→び, む→み, る→り), add ます.',
-	      ex: ['のむ', 'のみます'] },
-	    { who: 'Godan verbs in -aru (いらっしゃる, くださる, なさる...)', types: ['v5aru'], rule: 'る becomes い, add ます.',
-	      ex: ['くださる', 'くださいます'] },
-	    { who: 'する, and nouns + する', types: ['vs', 'vs-i', 'vs-s'], rule: 'する becomes します.',
-	      ex: ['べんきょうする', 'べんきょうします'] },
-	    { who: 'くる (来る)', types: ['vk'], rule: 'くる becomes きます.', ex: ['くる', 'きます'] },
-	    { who: 'ずる verbs', types: ['vz'], rule: 'ずる becomes じます.', ex: ['しんずる', 'しんじます'] }
-	]
+	rules: conjug_polite_rules('ます')
+    },
+    {
+	id: 'mashou',
+	label: 'ましょう form',
+	intro: 'The polite volitional form ("let\'s...", "shall we...") is made like the ます form, with ましょう instead of ます.',
+	conjugate: function(kana, type) {
+	    return conjug_polite(kana, type, 'ましょう');
+	},
+	rules: conjug_polite_rules('ましょう')
     }
 ];
 
