@@ -53,6 +53,63 @@ function conjug_polite_rules(ending) {
     ];
 }
 
+// The plain past (た) and the て form only differ by their ending (た/て, だ/で).
+function conjug_ta_te(kana, type, te) {
+    const t = te ? 'て' : 'た';
+    const d = te ? 'で' : 'だ';
+    const stem = kana.slice(0, -1);
+    const last = kana.slice(-1);
+    if (type.startsWith('v1'))
+	return last === 'る' ? stem + t : null;
+    if (type === 'v5k-s')
+	return last === 'く' ? stem + 'っ' + t : null;
+    if (type === 'v5u-s')
+	return last === 'う' ? stem + 'う' + t : null;
+    if (type.startsWith('v5')) {
+	const ends = {
+	    'う': 'っ' + t,
+	    'つ': 'っ' + t,
+	    'る': 'っ' + t,
+	    'む': 'ん' + d,
+	    'ぶ': 'ん' + d,
+	    'ぬ': 'ん' + d,
+	    'く': 'い' + t,
+	    'ぐ': 'い' + d,
+	    'す': 'し' + t
+	};
+	return ends[last] ? stem + ends[last] : null;
+    }
+    if (type === 'vk')
+	return kana.endsWith('くる') ? kana.slice(0, -2) + 'き' + t : null;
+    if (type === 'vz')
+	return kana.endsWith('ずる') ? kana.slice(0, -2) + 'じ' + t : null;
+    if (type.startsWith('vs'))
+	return kana.endsWith('する') ? kana.slice(0, -2) + 'し' + t : null;
+    return null;
+}
+
+function conjug_ta_te_rules(te) {
+    const t = te ? 'て' : 'た';
+    const d = te ? 'で' : 'だ';
+    return [
+	{ who: 'Ichidan verbs', types: ['v1', 'v1-s'], rule: `drop る, add ${t}.`, ex: ['たべる', 'たべ' + t] },
+	{ who: 'Godan verbs in う, つ, る', types: ['v5u', 'v5t', 'v5r', 'v5r-i', 'v5aru'], rule: `change the last kana to っ, add ${t}.`,
+	  ex: ['かう', 'かっ' + t] },
+	{ who: 'Godan verbs in む, ぶ, ぬ', types: ['v5m', 'v5b', 'v5n'], rule: `change the last kana to ん, add ${d}.`,
+	  ex: ['のむ', 'のん' + d] },
+	{ who: 'Godan verbs in く', types: ['v5k'], rule: `change く to い, add ${t}.`, ex: ['かく', 'かい' + t] },
+	{ who: 'Godan verbs in ぐ', types: ['v5g'], rule: `change ぐ to い, add ${d}.`, ex: ['およぐ', 'およい' + d] },
+	{ who: 'Godan verbs in す', types: ['v5s'], rule: `change す to し, add ${t}.`, ex: ['はなす', 'はなし' + t] },
+	{ who: '行く (and its compounds)', types: ['v5k-s'], rule: `exception: く becomes っ, add ${t}.`, ex: ['いく', 'いっ' + t] },
+	{ who: 'Godan verbs in う, special class (問う...)', types: ['v5u-s'], rule: `exception: う is kept, add ${t}.`,
+	  ex: ['とう', 'とう' + t] },
+	{ who: 'する, and nouns + する', types: ['vs', 'vs-i', 'vs-s'], rule: `する becomes し${t}.`,
+	  ex: ['べんきょうする', 'べんきょうし' + t] },
+	{ who: 'くる (来る)', types: ['vk'], rule: `くる becomes き${t}.`, ex: ['くる', 'き' + t] },
+	{ who: 'ずる verbs', types: ['vz'], rule: `ずる becomes じ${t}.`, ex: ['しんずる', 'しんじ' + t] }
+    ];
+}
+
 // The forms. conjugate(kana, type) is the conjugated form of a verb given its
 // dictionary form in kana, or null if it does not fit its type. `rules` are shown
 // by the help button, for each kind of verb (`types`).
@@ -74,6 +131,15 @@ const CONJUG_FORMS = [
 	    return conjug_polite(kana, type, 'ましょう');
 	},
 	rules: conjug_polite_rules('ましょう')
+    },
+    {
+	id: 'ta',
+	label: 'た form',
+	intro: 'The plain past (affirmative).',
+	conjugate: function(kana, type) {
+	    return conjug_ta_te(kana, type, false);
+	},
+	rules: conjug_ta_te_rules(false)
     }
 ];
 
