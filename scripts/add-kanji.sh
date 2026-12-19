@@ -3,20 +3,76 @@
 # Adds one or more kanji to a JSON file of ../data/kanji/, with their readings
 # (converted to romaji) and meanings fetched from kanjiapi.dev.
 #
-# Usage: ./add-kanji.sh <kanji> <file.json>
-#   e.g. ./add-kanji.sh 猫 ../data/kanji/N3.json
-#        ./add-kanji.sh 日月火 ../data/kanji/N5.json   (several at once)
+# Usage: ./add-kanji.sh [-f FILE] [-m MEANINGS] [<kanji>]
+#   <kanji>  the kanji to add, several can be given at once (日月火)
+#   -f       the file: a path, or the name of a file of ../data/kanji/ (N5 or
+#            N5.json). Without it, the script asks for it, among the existing
+#            files or a new one
+#   -m       your meanings, separated by commas (for a single kanji). Without
+#            it, the script asks for them (Enter keeps the English ones)
+#   e.g. ./add-kanji.sh 猫
+#        ./add-kanji.sh -f N3 -m "chat" 猫
+#        ./add-kanji.sh -f N5 日月火
 #
-# Requires: curl and jq. Then run ./make-manifest.sh if you created
-# a new file.
+# Whenever the script has to ask something, it first shows what it knows about
+# the kanji: readings, meanings and JLPT level (old scale of KANJIDIC: 4 is about
+# N5, 3 N4, 2 N3/N2 and 1 N1; "–" means that the kanji is in no JLPT list).
+#
+# Requires: curl and jq. A new file is added to the manifests automatically.
 
 set -Eeuo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+readonly SCRIPT_DIR
+source "$SCRIPT_DIR/lib.sh"
+
 readonly API="${KANJI_API:-https://kanjiapi.dev/v1/kanji}"
 
-if [[ $# -ne 2 ]]; then
-  echo "Usage: $0 <kanji> <file.json>"
+FILE=""
+MEANINGS_ARG=""
+POSITIONAL=()
+
+function exit_usage {
+  echo "Usage: $0 [-f FILE] [-m MEANINGS] [<kanji>]"
   exit 1
+}
+
+function check_arg_exist {
+  if [[ -z "$2" ]]; then
+    echo "Error: Missing argument for $1"
+    exit_usage
+  fi
+}
+
+while (( $# > 0 )); do
+  case "$1" in
+    -f)
+      check_arg_exist "$1" "${2:-}"
+      FILE="$2"
+      shift
+      ;;
+    -m)
+      check_arg_exist "$1" "${2:-}"
+      MEANINGS_ARG="$2"
+      shift
+      ;;
+    *)
+      POSITIONAL+=("$1")
+  esac
+  shift
+done
+
+# The file can also be given as the last argument (<kanji> <file.json>).
+if (( ${#POSITIONAL[@]} > 2 )) || { (( ${#POSITIONAL[@]} == 2 )) && [[ -n "$FILE" ]]; }; then
+  echo "Error: Too many arguments"
+  exit_usage
+fi
+KANJI_LIST="${POSITIONAL[0]:-}"
+if (( ${#POSITIONAL[@]} == 2 )); then
+  FILE="${POSITIONAL[1]}"
+fi
+if [[ -n "$FILE" ]]; then
+  FILE="$(data_file "$KANJI_DIR" "$FILE")"
 fi
 
 for cmd in curl jq; do
@@ -26,12 +82,25 @@ for cmd in curl jq; do
   fi
 done
 
-readonly KANJI_LIST="$1"
-readonly FILE="$2"
-
-# Create the file if it does not exist.
-if [[ ! -f "$FILE" ]]; then
-  echo "[]" > "$FILE"
+if [[ -z "$KANJI_LIST" ]]; then
+  if [[ ! -t 0 ]]; then
+    echo "Error: missing kanji argument"
+    exit_usage
+  fi
+  read -r -p "Kanji to add: " KANJI_LIST || true
+fi
+KANJIS="$(kanji_chars "$KANJI_LIST")"
+if [[ -z "$KANJIS" ]]; then
+  echo "Error: no kanji in \"$KANJI_LIST\""
+  exit 1
+fi
+if [[ -n "$MEANINGS_ARG" && "$(wc -l <<< "$KANJIS")" -gt 1 ]]; then
+  echo "Error: -m can only be used with a single kanji"
+  exit 1
+fi
+if [[ -z "$FILE" && ! -t 0 ]]; then
+  echo "Error: no file given (-f) and no terminal to ask for it."
+  exit 1
 fi
 
 # kana -> romaji (Hepburn); katakana is converted to hiragana first.
@@ -55,20 +124,56 @@ def dedupe: reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end)
   meanings: ((.meanings // [])[:5])
 }'
 
-for k in $(jq -Rr 'split("")[]' <<< "$KANJI_LIST"); do
-  if jq -e --arg k "$k" 'any(.[]; .character == $k)' "$FILE" > /dev/null; then
-    echo "$k: already in $FILE, skipped."
+# What the script knows about a kanji (its entry and its JLPT level).
+function show_info {
+  echo "$1  JLPT $3"
+  echo "  on'yomi:  $(jq -r '.onyomi | if length == 0 then "–" else join(", ") end' <<< "$2")"
+  echo "  kun'yomi: $(jq -r '.kunyomi | if length == 0 then "–" else join(", ") end' <<< "$2")"
+  echo "  meanings: $(jq -r '.meanings | if length == 0 then "–" else join(", ") end' <<< "$2")"
+}
+
+while IFS= read -r -u 3 K; do
+  if kanji_in_file "$K" "$FILE"; then
+    echo "$K: already in $FILE, skipped."
     continue
   fi
 
-  if ! data="$(curl -fsS "$API/$(printf %s "$k" | jq -sRr @uri)" 2> /dev/null)"; then
-    echo "$k: not found (or network error), skipped."
+  if ! INFO="$(curl -fsS -A "learn-japanese add-kanji.sh" "$API/$(printf %s "$K" | jq -sRr @uri)" 2> /dev/null)"; then
+    echo "$K: not found (or network error), skipped."
     continue
   fi
+  BASE="$(jq -c --arg dig "$DIGRAPH" --arg single "$SINGLE" "$JQ_ENTRY" <<< "$INFO")"
+  LEVEL="$(jq -r '{"4": "N5", "3": "N4", "2": "N3/N2", "1": "N1"}[(.jlpt // 0 | tostring)] // "–"' <<< "$INFO")"
 
-  entry="$(jq -c --arg dig "$DIGRAPH" --arg single "$SINGLE" "$JQ_ENTRY" <<< "$data")"
-  jq -r --argjson e "$entry" '(. + [$e]) | "[\n  " + (map(tojson) | join(",\n  ")) + "\n]"' \
+  # Asking something: show the kanji first.
+  if [[ -t 0 && ( -z "$FILE" || -z "$MEANINGS_ARG" ) ]]; then
+    show_info "$K" "$BASE" "$LEVEL"
+  fi
+  if [[ -z "$FILE" ]]; then
+    FILE="$(choose_file "$KANJI_DIR")" || exit 1
+    if kanji_in_file "$K" "$FILE"; then
+      echo "$K: already in $FILE, skipped."
+      continue
+    fi
+  fi
+
+  MEANINGS="$(jq -c '.meanings' <<< "$BASE")"
+  ANSWER="$MEANINGS_ARG"
+  if [[ -z "$ANSWER" && -t 0 ]]; then
+    read -r -p "Your meanings, separated by commas (Enter to keep the English ones): " ANSWER || true
+  fi
+  if [[ -n "$ANSWER" ]]; then
+    MEANINGS="$(jq -nc --arg m "$ANSWER" '$m | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))')"
+  fi
+  if [[ "$MEANINGS" == "[]" ]]; then
+    echo "$K: no meaning, skipped."
+    continue
+  fi
+  ENTRY="$(jq -c --argjson m "$MEANINGS" '.meanings = $m' <<< "$BASE")"
+
+  ensure_file "$FILE" "$KANJI_DIR"
+  jq -r --argjson e "$ENTRY" '(. + [$e]) | "[\n  " + (map(tojson) | join(",\n  ")) + "\n]"' \
     "$FILE" > "$FILE.tmp"
   mv "$FILE.tmp" "$FILE"
-  echo "$k: added $entry"
-done
+  echo "$K: added $ENTRY"
+done 3<<< "$KANJIS"

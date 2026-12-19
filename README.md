@@ -12,9 +12,18 @@ Add kanji one by one with the script (readings are converted to
 romaji, requires `curl` and `jq`):
 
 ```
-./scripts/add-kanji.sh 猫 data/kanji/N3.json
-./scripts/add-kanji.sh 日月火 data/kanji/N5.json   # several at once
+./scripts/add-kanji.sh 猫                  # asks for the file and the meanings
+./scripts/add-kanji.sh -f N3 -m "chat" 猫  # nothing to ask
+./scripts/add-kanji.sh -f N5 日月火        # several at once
 ```
+
+`-f` is a path or the name of a file of `data/kanji/` (`N3` or `N3.json`), and
+`-m` your meanings, separated by commas (for a single kanji). Without them, the
+script asks. First it shows the kanji: readings, English meanings and JLPT level
+(the old four-level scale of KANJIDIC: 4 is about N5, 3 N4, 2 N3/N2 and 1 N1;
+`–` means that the kanji is in no JLPT list). Then it asks for the file, among
+the existing ones or a new one, and for the meanings (Enter keeps the English
+ones).
 
 Kanji already in the file are skipped. You can still edit the JSON by hand,
 entries look like:
@@ -27,8 +36,9 @@ entries look like:
 For verbs and adjectives, the kun'yomi has a dot between the part read from the
 kanji and the okurigana (`tano.shii`); the script does it for you.
 
-If you create a new file in `data/kanji/` (e.g. `N3.json`), run
-`./scripts/make-manifest.sh` to update `data/kanji/index.json`.
+If you create a new file in `data/kanji/` by hand (e.g. `N3.json`), run
+`./scripts/make-manifest.sh` to update `data/kanji/index.json` (the scripts do
+it themselves when they create a file).
 
 ## Scoring
 
