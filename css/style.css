@@ -256,9 +256,15 @@ input.count.active {
     color: var(--warn);
 }
 
+.answers {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
 input.answer {
     width: 100%;
-    margin-bottom: 1rem;
     font-size: 1.3rem;
     text-align: center;
 }

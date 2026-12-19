@@ -206,22 +206,41 @@ function invalidate_list(q) {
     }
 }
 
+// The result of a question from the results of its items: wrong if one item is
+// wrong, partial if one is partial, else correct.
+function question_res(res) {
+    if (res.includes('bad'))
+	return 'bad';
+    if (res.includes('partial'))
+	return 'partial';
+    return 'good';
+}
+
+// The questions of a pool of { item, cats }: each item alone.
+function make_questions(q, pool) {
+    return pool.map(function(x) { return [x.item]; });
+}
+
+// How overdue a question is: the most overdue of its items.
+function question_ratio(q, question) {
+    return Math.max.apply(null, question.map(function(item) { return overdue(q, item); }));
+}
+
 function start(q) {
     const names = selected_names(q);
     store(storage_key(q, 'selected'), names);
-    const pool = selected_items(q, names);
     const n = Math.max(1, parseInt(q.total_count) || 20);
-    const items = pool.map(function(x) {
-	return { item: x.item, r: overdue(q, x.item) * (.8 + Math.random() * .4) };
-    }).sort(function(a, b) { return b.r - a.r; }).slice(0, n).map(function(x) { return x.item; });
-    begin(q, items);
+    const questions = make_questions(q, selected_items(q, names)).map(function(question) {
+	return { question, r: question_ratio(q, question) * (.8 + Math.random() * .4) };
+    }).sort(function(a, b) { return b.r - a.r; }).slice(0, n).map(function(x) { return x.question; });
+    begin(q, questions);
 }
 
-// Start a quiz with the given items.
-function begin(q, items) {
-    if (!items.length)
+// Start a quiz with the given questions: lists of items answered together.
+function begin(q, questions) {
+    if (!questions.length)
 	return;
-    q.S = { queue: items.slice(), total: items.length, done: 0, good: 0, bad: 0, partial: 0, log: new Map(), cur: null, answered: false };
+    q.S = { queue: questions.slice(), total: questions.length, done: 0, good: 0, bad: 0, partial: 0, log: new Map(), cur: null, answered: false };
     show(q, 'session');
     ask(q);
 }
@@ -233,16 +252,39 @@ function ask(q) {
     S.cur = S.queue.shift();
     S.answered = false;
     S.res = null;
-    $(q, '.prompt').textContent = q.E.prompt(S.cur);
+    $(q, '.prompt').textContent = q.E.prompt(S.cur[0]);
     $(q, '.prompt').style.fontSize = q.E.size;
     $(q, '.prompt').className = 'prompt';
-    $(q, '.caption').textContent = q.E.caption ? q.E.caption(S.cur) : '';
-    Object.assign($(q, '.answer'), { value: '', readOnly: false });
+    $(q, '.caption').textContent = q.E.caption ? q.E.caption(S.cur[0]) : '';
+    // One input for each item of the question: Enter goes to the next one, and
+    // validates the answer on the last one.
+    const box = $(q, '.answers');
+    box.innerHTML = '';
+    S.cur.forEach(function(item, i) {
+	const input = document.createElement('input');
+	input.className = 'answer';
+	input.placeholder = S.cur.length > 1 ? `${q.E.placeholder} (${i + 1}/${S.cur.length})` : q.E.placeholder;
+	input.autocomplete = 'off';
+	input.autocapitalize = 'off';
+	input.spellcheck = false;
+	input.onkeydown = function(e) {
+	    if (e.key !== 'Enter')
+		return;
+	    e.preventDefault();
+	    if (e.repeat)
+		return;
+	    if (i < S.cur.length - 1)
+		box.children[i + 1].focus();
+	    else
+		submit(q, false);
+	};
+	box.append(input);
+    });
     $(q, '.submit').textContent = 'Submit';
     Object.assign($(q, '.idk'), { textContent: "I don't know", hidden: false });
     $(q, '.info').innerHTML = '';
     stats(q);
-    $(q, '.answer').focus();
+    box.children[0].focus();
 }
 
 function stats(q) {
@@ -253,83 +295,113 @@ function stats(q) {
     Object.assign($(q, '.bar'), { max: S.total, value: S.done });
 }
 
+// The result of each item of the current question for the typed answers. A
+// single item is graded as such. With several items, each answer is matched with
+// a different item, in any order, and an item without answer is wrong.
+function grade_question(q, answers) {
+    const items = q.S.cur;
+    if (items.length === 1)
+	return [q.E.grade(answers[0], items[0])];
+    const ok = items.map(function(item) {
+	return answers.map(function(a) { return a !== '' && q.E.grade(a, item) === 'good'; });
+    });
+    let best = [];
+    (function match(i, used, res) {
+	if (i === items.length) {
+	    if (res.filter(Boolean).length > best.filter(Boolean).length)
+		best = res;
+	    return;
+	}
+	for (let j = 0; j < answers.length; j++) {
+	    if (ok[i][j] && !used.includes(j))
+		match(i + 1, used.concat(j), res.concat(true));
+	}
+	match(i + 1, used, res.concat(false));
+    })(0, [], []);
+    return items.map(function(item, i) { return best[i] ? 'good' : 'bad'; });
+}
+
 function submit(q, dont_know) {
     const S = q.S;
     if (S.answered)
 	return;
-    const v = $(q, '.answer').value.trim();
-    if (!dont_know && !v)
+    const inputs = [...q.root.querySelectorAll('.answer')];
+    const answers = inputs.map(function(i) { return i.value.trim(); });
+    if (!dont_know && answers.every(function(a) { return !a; }))
 	return;
     S.answered = true;
-    const res = dont_know ? 'bad' : q.E.grade(v, S.cur);
-    $(q, '.answer').readOnly = true;
-    S.prev = get_progress(q, q.E.key(S.cur)).s;
+    const res = dont_know ? S.cur.map(function() { return 'bad'; }) : grade_question(q, answers);
+    inputs.forEach(function(i) { i.readOnly = true; });
+    S.prev = S.cur.map(function(item) { return get_progress(q, q.E.key(item)).s; });
     $(q, '.submit').textContent = 'Next';
     apply(q, res);
     $(q, '.submit').focus();
 }
 
-// Apply (or re-apply, after a manual flip) the result of the current item:
-// 'good' (+1), 'bad' (-3) or 'partial' (score unchanged, counted neither way).
+// Apply (or re-apply, after a manual flip) the results of the current question,
+// one for each item: 'good' (+1), 'bad' (-3) or 'partial' (score unchanged).
 function apply(q, res) {
     const S = q.S;
-    const item = S.cur;
-    const key = q.E.key(item);
-    const p = get_progress(q, key);
+    const total = question_res(res);
     if (S.res === null)
 	S.done++;
-    else if (S.res === 'good') {
-	p.c--;
-	S.good--;
-    }
-    else if (S.res === 'bad') {
-	p.w--;
-	S.bad--;
-    }
     else
-	S.partial--;
-    if (res === 'good') {
-	p.s = Math.min(10, S.prev + 1);
-	p.c++;
-	S.good++;
-    }
-    else if (res === 'bad') {
-	p.s = Math.max(0, S.prev - 3);
-	p.w++;
-	S.bad++;
-    }
-    else {
-	p.s = S.prev;
-	S.partial++;
-    }
-    if (res !== 'partial') {
-	p.t = Date.now();
-	q.progress[key] = p;
-	store(storage_key(q, 'progress'), q.progress);
-    }
-    S.log.set(key, { item, prev: S.prev, res, now: p.s });
+	S[question_res(S.res)]--;
+    S[total]++;
+    const now = S.cur.map(function(item, i) {
+	const key = q.E.key(item);
+	const p = get_progress(q, key);
+	if (S.res !== null && S.res[i] === 'good')
+	    p.c--;
+	else if (S.res !== null && S.res[i] === 'bad')
+	    p.w--;
+	if (res[i] === 'good') {
+	    p.s = Math.min(10, S.prev[i] + 1);
+	    p.c++;
+	}
+	else if (res[i] === 'bad') {
+	    p.s = Math.max(0, S.prev[i] - 3);
+	    p.w++;
+	}
+	else
+	    p.s = S.prev[i];
+	if (res[i] !== 'partial') {
+	    p.t = Date.now();
+	    q.progress[key] = p;
+	}
+	return p.s;
+    });
+    store(storage_key(q, 'progress'), q.progress);
+    S.log.set(S.cur.map(q.E.key).join('+'), { items: S.cur, prev: S.prev, res, now });
     S.res = res;
-    $(q, '.idk').textContent = res === 'good' ? 'Mark as incorrect' : 'Mark as correct';
+    $(q, '.idk').textContent = total === 'good' ? 'Mark as incorrect' : 'Mark as correct';
     const classes = { good: 'ok', bad: 'ko', partial: 'partial' };
     const titles = { good: 'Correct', bad: 'Incorrect', partial: 'Almost' };
     const marks = { good: '〇', bad: '✕', partial: '△' };
     let note = '';
-    if (res === 'partial' && q.E.hint)
-	note = `<em>${q.E.hint(item)}</em>`;
-    $(q, '.prompt').className = 'prompt ' + classes[res];
-    $(q, '.info').innerHTML = `<div class="banner ${classes[res]}"><span class="mark" lang="ja">${marks[res]}</span>`
-	+ `<span class="txt">${titles[res]}${note}</span>`
-	+ `<span class="meter">${score_bar(p.s)}<span>${p.s} / 10</span></span></div>`
-	+ q.E.info(item);
+    if (total === 'partial' && q.E.hint)
+	note = `<em>${q.E.hint(S.cur[0])}</em>`;
+    $(q, '.prompt').className = 'prompt ' + classes[total];
+    $(q, '.info').innerHTML = `<div class="banner ${classes[total]}"><span class="mark" lang="ja">${marks[total]}</span>`
+	+ `<span class="txt">${titles[total]}${note}</span>`
+	+ `<span class="meter">${score_bar(now[0])}<span>${now[0]} / 10</span></span></div>`
+	+ q.E.info(S.cur[0]);
     stats(q);
 }
 
 function finish(q) {
     const S = q.S;
     const L = [...S.log.values()];
-    const wrong = L.filter(function(x) { return x.res === 'bad'; });
-    const partial = L.filter(function(x) { return x.res === 'partial'; });
-    const mastered = L.filter(function(x) { return x.now === 10 && x.prev < 10; });
+    // The items of all the questions, with their results.
+    const rows = [];
+    L.forEach(function(x) {
+	x.items.forEach(function(item, i) {
+	    rows.push({ item, prev: x.prev[i], res: x.res[i], now: x.now[i] });
+	});
+    });
+    const wrong = rows.filter(function(x) { return x.res === 'bad'; });
+    const partial = rows.filter(function(x) { return x.res === 'partial'; });
+    const mastered = rows.filter(function(x) { return x.now === 10 && x.prev < 10; });
     let text = `${S.good} correct, ${S.bad} incorrect`;
     if (S.partial)
 	text += `, ${S.partial} not counted`;
@@ -343,7 +415,8 @@ function finish(q) {
     $(q, '.details').innerHTML = section('To review', wrong)
 	+ section('Almost (not counted)', partial)
 	+ section('Newly mastered', mastered);
-    q.failed = wrong.map(function(x) { return x.item; });
+    // A question with a wrong item is replayed whole.
+    q.failed = L.filter(function(x) { return x.res.includes('bad'); }).map(function(x) { return x.items; });
     $(q, '.replay').hidden = !q.failed.length;
     $(q, '.replay').textContent = `Replay failed ${q.E.plural} (${q.failed.length})`;
     $(q, '.again').className = q.failed.length ? 'again' : 'again primary';
@@ -355,7 +428,6 @@ function finish(q) {
 function create_quiz(E, root) {
     const q = { E, root, cats: {}, loaded: false, progress: {}, S: null, total_count: 20, failed: [], list_shown: false, list_built: false };
     q.progress = load(storage_key(q, 'progress'), {});
-    $(q, '.answer').placeholder = E.placeholder;
     $(q, '.count-title').textContent = `Number of ${E.plural}`;
     $(q, '.start').onclick = function() {
 	start(q);
@@ -398,18 +470,11 @@ function create_quiz(E, root) {
     };
     $(q, '.idk').onclick = function() {
 	if (q.S.answered) {
-	    apply(q, q.S.res === 'good' ? 'bad' : 'good');
+	    apply(q, q.S.cur.map(function() { return question_res(q.S.res) === 'good' ? 'bad' : 'good'; }));
 	    $(q, '.submit').focus();
 	}
 	else
 	    submit(q, true);
-    };
-    $(q, '.answer').onkeydown = function(e) {
-	if (e.key !== 'Enter')
-	    return;
-	e.preventDefault();
-	if (!e.repeat)
-	    submit(q, false);
     };
     $(q, '.count').oninput = function() {
 	const n = parseInt($(q, '.count').value);
