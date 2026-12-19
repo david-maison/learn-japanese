@@ -3,37 +3,48 @@
 # Adds a word to a JSON file of ../data/vocab/, searched on jisho.org
 # (unofficial API). The romaji is not stored: the app computes it from the kana.
 #
-# Usage: ./add-vocab.sh [-n NUMBER] [-m MEANINGS] <word> <file.json>
-#        ./add-vocab.sh --fill-types <file.json>
-#   <word>  romaji, kana or kanji (anything you can search on jisho.org)
+# Usage: ./add-vocab.sh [-n NUMBER] [-m MEANINGS] [-f FILE] [-k KANJI_FILE] [<word>]
+#        ./add-vocab.sh --fill-types [-f FILE]
+#   <word>  romaji, kana or kanji (anything you can search on jisho.org); the
+#           script asks for it first if it is missing
 #   -n      pick this search result without asking
 #   -m      your meanings, separated by commas, instead of asking for them
+#   -f      the file: a path, or the name of a file of ../data/vocab/ (N5 or
+#           N5.json). Without it, the script asks for it, among the existing
+#           files or a new one
+#   -k      the file of ../data/kanji/ for the new kanji (see below)
 #   --fill-types  add the type of the words of the file that have none
-#   e.g. ./add-vocab.sh taberu ../data/vocab/N5.json
-#        ./add-vocab.sh -m "vélo" jitensha ../data/vocab/N5.json
+#   e.g. ./add-vocab.sh taberu
+#        ./add-vocab.sh -f N5 -m "vélo" jitensha
 #
 # Jisho only gives English meanings: the script shows them and asks for yours
 # (Enter keeps the English ones). If the word (same kanji and kana) is already
 # in the file, the meanings are added to the existing entry.
 # The type of verbs and adjectives (JMdict code, e.g. v1, v5r, adj-i) is added too.
-# Then the kanji of the word are listed, one per line, with their JLPT level.
+# Then, for each kanji of the word that is in no file of ../data/kanji/, the
+# script runs add-kanji.sh, which shows the kanji with its JLPT level and asks
+# for its file and meanings (-k gives this file, so that no terminal is needed).
 #
-# Requires: curl and jq. Then run ./make-manifest.sh if you created a new file.
+# Requires: curl and jq. A new file is added to the manifests automatically.
 
 set -Eeuo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+readonly SCRIPT_DIR
+source "$SCRIPT_DIR/lib.sh"
+
 readonly API="${JISHO_API:-https://jisho.org/api/v1/search/words}"
-readonly KANJI_API="${KANJI_API:-https://kanjiapi.dev/v1/kanji}"
 
 CHOICE=""
 FILL_TYPES=""
 MEANINGS_ARG=""
-WORD=""
 FILE=""
+KANJI_FILE=""
+POSITIONAL=()
 
 function exit_usage {
-  echo "Usage: $0 [-n NUMBER] [-m MEANINGS] <word> <file.json>"
-  echo "       $0 --fill-types <file.json>"
+  echo "Usage: $0 [-n NUMBER] [-m MEANINGS] [-f FILE] [-k KANJI_FILE] [<word>]"
+  echo "       $0 --fill-types [-f FILE]"
   exit 1
 }
 
@@ -56,46 +67,50 @@ while (( $# > 0 )); do
       MEANINGS_ARG="$2"
       shift
       ;;
+    -f)
+      check_arg_exist "$1" "${2:-}"
+      FILE="$2"
+      shift
+      ;;
+    -k)
+      check_arg_exist "$1" "${2:-}"
+      KANJI_FILE="$2"
+      shift
+      ;;
     --fill-types)
       FILL_TYPES=1
       ;;
     *)
-      if [[ -z "$WORD" ]]; then
-        WORD="$1"
-      elif [[ -z "$FILE" ]]; then
-        FILE="$1"
-      else
-        echo "Error: Too many arguments"
-        exit_usage
-      fi
+      POSITIONAL+=("$1")
   esac
   shift
 done
 
-# With --fill-types, the only argument is the file.
+# The file can also be given as the last argument (<word> <file.json>). With
+# --fill-types, the only argument is the file.
+WORD=""
 if [[ -n "$FILL_TYPES" ]]; then
-  if [[ -n "$FILE" ]]; then
-    echo "Error: Too many arguments"
-    exit_usage
-  fi
-  FILE="$WORD"
-  WORD=""
+  MAX_ARGS=1
+else
+  MAX_ARGS=2
+  WORD="${POSITIONAL[0]:-}"
+fi
+if (( ${#POSITIONAL[@]} > MAX_ARGS )) || { [[ -n "$FILE" ]] && (( ${#POSITIONAL[@]} == MAX_ARGS )); }; then
+  echo "Error: Too many arguments"
+  exit_usage
+fi
+if (( ${#POSITIONAL[@]} == MAX_ARGS )); then
+  FILE="${POSITIONAL[MAX_ARGS - 1]}"
+fi
+if [[ -n "$FILE" ]]; then
+  FILE="$(data_file "$VOCAB_DIR" "$FILE")"
+fi
+if [[ -n "$KANJI_FILE" ]]; then
+  KANJI_FILE="$(data_file "$KANJI_DIR" "$KANJI_FILE")"
 fi
 
 readonly MEANINGS_ARG
-readonly WORD
-readonly FILE
 readonly FILL_TYPES
-
-if [[ -z "$WORD" && -z "$FILL_TYPES" ]]; then
-  echo "Error: missing word argument"
-  exit 1
-fi
-
-if [[ -z "$FILE" ]]; then
-  echo "Error: missing file argument"
-  exit 1
-fi
 
 for cmd in curl jq; do
   if ! command -v "$cmd" > /dev/null; then
@@ -103,6 +118,11 @@ for cmd in curl jq; do
     exit 1
   fi
 done
+
+if [[ -z "$FILE" && ! -t 0 && -z "$FILL_TYPES" ]]; then
+  echo "Error: no file given (-f) and no terminal to ask for it."
+  exit 1
+fi
 
 # The first form of a result: kanji (unless the word is usually written in kana
 # or is already kana, e.g. katakana words) and kana. Wikipedia senses are ignored.
@@ -144,6 +164,9 @@ function search {
 # Adds the type of the words of FILE that have none. For each of them, the
 # results of Jisho are searched for the same kanji and kana.
 if [[ -n "$FILL_TYPES" ]]; then
+  if [[ -z "$FILE" ]]; then
+    FILE="$(choose_file "$VOCAB_DIR")" || exit 1
+  fi
   if [[ ! -f "$FILE" ]]; then
     echo "Error: $FILE does not exist."
     exit 1
@@ -185,6 +208,18 @@ if [[ -n "$FILL_TYPES" ]]; then
   exit 0
 fi
 
+if [[ -z "$WORD" ]]; then
+  if [[ ! -t 0 ]]; then
+    echo "Error: missing word argument"
+    exit_usage
+  fi
+  read -r -p "Word (romaji, kana or kanji): " WORD || true
+  if [[ -z "$WORD" ]]; then
+    echo "Cancelled."
+    exit 1
+  fi
+fi
+
 if ! RESPONSE="$(search "$WORD")"; then
   echo "Error: could not get an answer from jisho.org."
   exit 1
@@ -210,6 +245,10 @@ if ! [[ "$CHOICE" =~ ^[0-9]+$ ]] || ((CHOICE < 1 || CHOICE > COUNT)); then
   exit 1
 fi
 
+if [[ -z "$FILE" ]]; then
+  FILE="$(choose_file "$VOCAB_DIR")" || exit 1
+fi
+
 INDEX=$((CHOICE - 1))
 FORM="$(jq -c --argjson i "$INDEX" "$JQ_DEFS"' .data[$i] | (form | if .kanji == null then del(.kanji) else . end)
   + (type_of as $t | if $t then {type: $t} else {} end)' <<< "$RESPONSE")"
@@ -233,9 +272,7 @@ fi
 
 ENTRY="$(jq -c --argjson m "$MEANINGS" '. + {meanings: $m}' <<< "$FORM")"
 
-if [[ ! -f "$FILE" ]]; then
-  echo "[]" > "$FILE"
-fi
+ensure_file "$FILE" "$VOCAB_DIR"
 
 readonly JQ_KEY='def key: "\(.kanji // "")|\(.kana)";'
 
@@ -258,16 +295,24 @@ mv "$FILE.tmp" "$FILE"
 
 echo "$ACTION $(jq -c --argjson e "$ENTRY" "$JQ_KEY"' .[] | select(key == ($e | key))' "$FILE")"
 
-# The kanji of the word (each once) with their JLPT level, according to
-# kanjiapi.dev. It uses the old scale of KANJIDIC: 4 is about N5, 3 N4, 2 N3/N2
-# and 1 N1. "–" means that the kanji is in no JLPT list, "?" that it could not
-# be fetched.
+# The kanji of the word that are in no file of ../data/kanji/ are added with
+# add-kanji.sh, which shows them with their JLPT level and asks what it needs.
+MISSING=""
 while IFS= read -r KANJI_CHAR; do
-  LEVEL="?"
-  if INFO="$(curl -fsS -A "learn-japanese add-vocab.sh" "$KANJI_API/$(printf %s "$KANJI_CHAR" | jq -sRr @uri)" 2> /dev/null)"; then
-    LEVEL="$(jq -r '{"4": "N5", "3": "N4", "2": "N3/N2", "1": "N1"}[(.jlpt // 0 | tostring)] // "–"' <<< "$INFO")"
+  if ! kanji_known "$KANJI_CHAR"; then
+    MISSING+="$KANJI_CHAR"
   fi
-  echo "$KANJI_CHAR $LEVEL"
-done < <(jq -r '(.kanji // "") | explode
-  | map(select(. >= 13312 and . <= 19903 or . >= 19968 and . <= 40959) | [.] | implode)
-  | reduce .[] as $c ([]; if any(.[]; . == $c) then . else . + [$c] end) | .[]' <<< "$ENTRY")
+done < <(kanji_chars "$(jq -r '.kanji // ""' <<< "$ENTRY")")
+
+if [[ -n "$MISSING" ]]; then
+  echo "Kanji of the word not yet in data/kanji: $MISSING"
+  KANJI_ARGS=()
+  if [[ -n "$KANJI_FILE" ]]; then
+    KANJI_ARGS=(-f "$KANJI_FILE")
+  fi
+  if [[ -t 0 || -n "$KANJI_FILE" ]]; then
+    "$SCRIPT_DIR/add-kanji.sh" ${KANJI_ARGS[@]+"${KANJI_ARGS[@]}"} "$MISSING" || true
+  else
+    echo "Add them with ./add-kanji.sh $MISSING"
+  fi
+fi

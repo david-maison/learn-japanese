@@ -155,30 +155,35 @@ of both `data/kanji/` and `data/vocab/`.
 
 ```
 cd scripts
-./add-vocab.sh taberu ../data/vocab/N5.json
+./add-vocab.sh                       # asks for the word, then the file
+./add-vocab.sh taberu                # asks for the file
+./add-vocab.sh -f N5 taberu          # a file of data/vocab/ (or a path)
 ```
 
 Requires `curl` and `jq`.
 
-The script searches [Jisho](https://jisho.org) for the word, given in
-romaji, kana or kanji, and lists the results to choose from.
+The script searches [Jisho](https://jisho.org) for the word, given in romaji,
+kana or kanji (it asks for it first if you did not give it), and lists the
+results to choose from. Then it asks for the file, among the existing ones or a
+new one (the manifests are updated automatically), and for the meanings: Jisho
+only gives English ones, so you can type yours (Enter keeps the English ones).
 
-Options: `-n 1` picks a result without asking, and `-m "eat"` gives
-the meanings directly. If the word (same kanji and kana) is already in
-the file, the meanings are added to the existing entry. The results list shows
-the type found by Jisho (`v1`, `adj-na`...), which is stored with the word.
+Options: `-f` is the file (a path, or the name of a file of `data/vocab/`),
+`-n 1` picks a result without asking, and `-m "manger"` gives the meanings
+directly. If the word (same kanji and kana) is already in the file, the
+meanings are added to the existing entry. The results list shows the type found
+by Jisho (`v1`, `adj-na`...), which is stored with the word.
 
-After adding a word, the script lists the kanji it contains, one per line, with
-their JLPT level according to [kanjiapi.dev](https://kanjiapi.dev) (`日 N5`).
-That data uses the old four-level scale of KANJIDIC: 4 is about N5, 3 N4, 2
-N3/N2 and 1 N1. `–` means that the kanji is in no JLPT list, and `?` that it
-could not be fetched.
+Then, for each kanji of the word that is in no file of `data/kanji/`, the script
+runs `add-kanji.sh`: it shows the kanji with its readings and JLPT level, and
+asks for its file and meanings (see "Add kanji"). `-k N5` gives the kanji file
+in advance. Without a terminal and without `-k`, the script only prints the
+kanji to add.
 
 To add the type to the words already in a file (one request per word, one
-second apart), use `./add-vocab.sh --fill-types ../data/vocab/N5.json`. Words
-for which Jisho finds no verb or adjective (nouns...) are left unchanged, so
-they are asked again at the next run.
-
+second apart), use `./add-vocab.sh --fill-types -f N5`. Words for which Jisho
+finds no verb or adjective (nouns...) are left unchanged, so they are asked
+again at the next run.
 
 ## Credit
 
