@@ -35,6 +35,12 @@ EXERCISES.vocab = {
 	return w.kanji || w.kana;
     },
 
+    // Words with the same kanji and different readings (町: まち, ちょう) are asked
+    // together, with a field for each reading.
+    group: function(w) {
+	return w.kanji || w.kana;
+    },
+
     grade: function(answer, w) {
 	return vocab_accepted(w).includes(vocab_norm(answer)) ? 'good' : 'bad';
     },

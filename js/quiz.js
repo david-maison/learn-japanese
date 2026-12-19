@@ -14,7 +14,9 @@ const INTERVALS = [0, 0, 1, 1, 2, 4, 7, 14, 30, 60, 120];
 //   categories() (optional): async, returns { category: items } instead of the
 //   JSON files of `dir`; `source` then names where the data comes from,
 //   help(category) (optional): { title, html } shown by the ? button of a category,
-//   hint(item) (optional): explains a 'partial' result.
+//   hint(item) (optional): explains a 'partial' result,
+//   group(item) (optional): items with the same group are asked together in one
+//   question, with one field for each of them (see make_questions).
 const EXERCISES = {};
 
 function load(k, d) {
@@ -216,9 +218,19 @@ function question_res(res) {
     return 'good';
 }
 
-// The questions of a pool of { item, cats }: each item alone.
+// The questions of a pool of { item, cats }: each item alone, or, if the exercise
+// has a `group` function, all the items of a group together.
 function make_questions(q, pool) {
-    return pool.map(function(x) { return [x.item]; });
+    if (!q.E.group)
+	return pool.map(function(x) { return [x.item]; });
+    const groups = new Map();
+    pool.forEach(function(x) {
+	const g = q.E.group(x.item);
+	if (!groups.has(g))
+	    groups.set(g, []);
+	groups.get(g).push(x.item);
+    });
+    return [...groups.values()];
 }
 
 // How overdue a question is: the most overdue of its items.
@@ -382,10 +394,17 @@ function apply(q, res) {
     if (total === 'partial' && q.E.hint)
 	note = `<em>${q.E.hint(S.cur[0])}</em>`;
     $(q, '.prompt').className = 'prompt ' + classes[total];
+    function meter(i) {
+	return `<span class="meter">${score_bar(now[i])}<span>${now[i]} / 10</span></span>`;
+    }
+    // A single item has the score in the banner, a group has one block per item.
+    const single = S.cur.length === 1;
     $(q, '.info').innerHTML = `<div class="banner ${classes[total]}"><span class="mark" lang="ja">${marks[total]}</span>`
-	+ `<span class="txt">${titles[total]}${note}</span>`
-	+ `<span class="meter">${score_bar(now[0])}<span>${now[0]} / 10</span></span></div>`
-	+ q.E.info(S.cur[0]);
+	+ `<span class="txt">${titles[total]}${note}</span>${single ? meter(0) : ''}</div>`
+	+ (single ? q.E.info(S.cur[0]) : S.cur.map(function(item, i) {
+	    return `<div class="group-item ${classes[res[i]]}"><div class="group-head">`
+		+ `<span class="mark" lang="ja">${marks[res[i]]}</span>${meter(i)}</div>${q.E.info(item)}</div>`;
+	}).join(''));
     stats(q);
 }
 

@@ -745,3 +745,28 @@ button.dialog-close {
     font-size: .8rem;
     color: var(--soft);
 }
+
+/* Question with several items (words with the same kanji) */
+.group-item {
+    padding: .8rem 0 .2rem;
+    border-top: 1px solid var(--line);
+}
+
+.group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .5rem;
+}
+
+.group-head .mark {
+    font: 1.3rem/1 var(--serif-jp);
+}
+
+.group-item.ok .mark {
+    color: var(--good);
+}
+
+.group-item.ko .mark {
+    color: var(--bad);
+}

@@ -6,6 +6,18 @@ Private static web app (HTML/CSS/JS). Progress is stored in the browser (localSt
 
 `python3 -m http.server` in this folder, then open http://localhost:8000
 
+## Data
+
+Kanji are added one by one as they are learned in class, by hand or with
+`scripts/add-kanji.sh`; no complete dataset is imported. The script fetches
+readings and meanings from [kanjiapi.dev](https://kanjiapi.dev) (MIT), whose
+data comes from KANJIDIC2, property of the Electronic Dictionary Research and
+Development Group (EDRDG), used under their
+[licence](https://www.edrdg.org/edrdg/licence.html).
+
+Words added with `scripts/add-vocab.sh` come from [Jisho](https://jisho.org),
+whose entries are mostly taken from JMdict (also EDRDG, same licence).
+
 ## Add kanji
 
 Add kanji one by one with the script (readings are converted to
@@ -87,18 +99,6 @@ progress to another browser or device. Importing replaces the scores of the
 exercises found in the file and stops the running quizzes. Otherwise the scores
 are only stored in the browser (localStorage).
 
-## Data
-
-Kanji are added one by one as they are learned in class, by hand or with
-`scripts/add-kanji.sh`; no complete dataset is imported. The script fetches
-readings and meanings from [kanjiapi.dev](https://kanjiapi.dev) (MIT), whose
-data comes from KANJIDIC2, property of the Electronic Dictionary Research and
-Development Group (EDRDG), used under their
-[licence](https://www.edrdg.org/edrdg/licence.html).
-
-Words added with `scripts/add-vocab.sh` come from [Jisho](https://jisho.org),
-whose entries are mostly taken from JMdict (also EDRDG, same licence).
-
 ## Code
 
 - `js/quiz.js`: the quiz engine shared by all exercises (setup screen,
@@ -150,6 +150,11 @@ of both `data/kanji/` and `data/vocab/`.
 - Alternative spellings are accepted (`si`/`shi`, `tu`/`tsu`, `hu`/`fu`,
   `zi`/`ji`, `sya`/`sha`...), as well as `oo`/`ou` and spaces or apostrophes.
   This also applies to the kanji quiz.
+- Words with the same kanji and different readings (町: まち and ちょう)
+  are asked together as one question, with one field for each
+  reading, one below the other. The order of the answers does not
+  matter, "I don't know" counts all its words wrong, and "Mark as…"
+  applies to all.
 
 ### Add words
 
