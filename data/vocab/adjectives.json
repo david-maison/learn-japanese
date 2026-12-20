@@ -29,5 +29,8 @@
   {"kanji":"悲しい","kana":"かなしい","type":"adj-i","meanings":["triste"]},
   {"kanji":"近い","kana":"ちかい","type":"adj-i","meanings":["proche"]},
   {"kanji":"遠い","kana":"とおい","type":"adj-i","meanings":["lointain"]},
-  {"kanji":"無理","kana":"むり","type":"adj-na","meanings":["impossible"]}
+  {"kanji":"無理","kana":"むり","type":"adj-na","meanings":["impossible"]},
+  {"kana":"いろいろ","type":"adj-na","meanings":["divers"]},
+  {"kanji":"嬉しい","kana":"うれしい","type":"adj-i","meanings":["heureux"]},
+  {"kanji":"賑やか","kana":"にぎやか","type":"adj-na","meanings":["animé"]}
 ]

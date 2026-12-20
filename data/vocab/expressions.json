@@ -3,5 +3,7 @@
   {"kanji":"一緒に","kana":"いっしょに","meanings":["ensemble"]},
   {"kanji":"大丈夫","kana":"だいじょうぶ","type":"adj-na","meanings":["ça va","pas de problème"]},
   {"kanji":"お願いします","kana":"おねがいします","meanings":["s'il vous plaît"]},
-  {"kanji":"本当","kana":"ほんとう","type":"adj-na","meanings":["vrai","vraiment"]}
+  {"kanji":"本当","kana":"ほんとう","type":"adj-na","meanings":["vrai","vraiment"]},
+  {"kana":"ごめん","meanings":["désolé (familier)"]},
+  {"kana":"うるさい","type":"adj-i","meanings":["bruyant","agaçant","tais-toi"]}
 ]
