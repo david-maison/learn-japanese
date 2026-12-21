@@ -54,9 +54,11 @@ it themselves when they create a file).
 
 ## Scoring
 
-Correct +1, incorrect −3 (score 0–10). Kanji are picked by how overdue
-they are: time since last seen ÷ target interval for their score
-(0,0,1,1,2,4,7,14,30,60,120 days).
+Correct +2, incorrect −6 (score 0–20, 20 is mastered). Kanji and words are
+picked by how overdue they are: time since last seen ÷ target interval for their
+score (0, 0, 0, ½, 1, 1, 1, 1½, 2, 3, 4, 5½, 7, 10½, 14, 22, 30, 45, 60, 90, 120
+days for the scores 0 to 20). The scores saved with the previous scale (0–10) are
+doubled automatically.
 
 For a reading like `tano.shii`, `tano` and `tano.shii` (also with `-` or `_`
 instead of the dot) are correct. `tanoshii` is accepted but not counted
@@ -95,7 +97,8 @@ categories or the scores change.
 
 The two icons at the top right of the page export all the scores (every
 exercise) to a JSON file, and import such a file back, e.g. to move your
-progress to another browser or device. Importing replaces the scores of the
+progress to another browser or device (a file from the previous scale 0–10 is
+doubled when imported). Importing replaces the scores of the
 exercises found in the file and stops the running quizzes. Otherwise the scores
 are only stored in the browser (localStorage).
 

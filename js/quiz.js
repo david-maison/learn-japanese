@@ -1,9 +1,14 @@
 const DAY = 864e5;
-const INTERVALS = [0, 0, 1, 1, 2, 4, 7, 14, 30, 60, 120];
+const MAX_SCORE = 20;
+// Points won for a correct answer and lost for a wrong one (see `points` below).
+const DEFAULT_POINTS = { good: 2, bad: 6 };
+// Target interval in days for each score from 0 to MAX_SCORE.
+const INTERVALS = [0, 0, 0, .5, 1, 1, 1, 1.5, 2, 3, 4, 5.5, 7, 10.5, 14, 22, 30, 45, 60, 90, 120];
 
 // Exercises register themselves here (see kanji.js). An exercise has:
 //   id, label, plural, dir (data folder), placeholder,
 //   size (font size of the prompt),
+//   points (optional): { good, bad } score change of an answer, DEFAULT_POINTS by default,
 //   key(item): unique identifier of an item, used to store its progress,
 //   prompt(item): text displayed to the user,
 //   grade(answer, item): 'good', 'partial' or 'bad',
@@ -33,9 +38,9 @@ function list(a) {
     return (a || []).join(', ') || '–';
 }
 
-// A small bar for a score from 0 to 10, red to green.
+// A small bar for a score from 0 to MAX_SCORE, red to green.
 function score_bar(s) {
-    return `<span class="sbar" title="${s} / 10"><i style="--s:${s}"></i></span>`;
+    return `<span class="sbar" title="${s} / ${MAX_SCORE}"><i style="--s:${s * 10 / MAX_SCORE}"></i></span>`;
 }
 
 // The state of a quiz is an object `q` created by create_quiz() and passed to
@@ -49,9 +54,22 @@ function $(q, s) {
     return q.root.querySelector(s);
 }
 
-// Storage keys are per exercise, e.g. 'kanji-progress-v1'.
+// Storage keys are per exercise, e.g. 'kanji-progress-v2'.
 function storage_key(q, name) {
-    return `${q.E.id}-${name}-v1`;
+    return `${q.E.id}-${name}-v${name === 'progress' ? 2 : 1}`;
+}
+
+// The saved progress of the exercise. The scores of the version 1 went from 0 to
+// 10: they are doubled, which keeps their meaning.
+function load_progress(q) {
+    const saved = load(storage_key(q, 'progress'), null);
+    if (saved)
+        return saved;
+    const old = load(`${q.E.id}-progress-v1`, {});
+    Object.keys(old).forEach(function(key) {
+        old[key].s = Math.min(MAX_SCORE, old[key].s * 2);
+    });
+    return old;
 }
 
 function get_progress(q, key) {
@@ -62,7 +80,7 @@ function get_progress(q, key) {
 function overdue(q, item) {
     const p = get_progress(q, q.E.key(item));
     const elapsed = p.t ? Date.now() - p.t : 365 * DAY;
-    return elapsed / Math.max(INTERVALS[p.s] * DAY, .01 * DAY);
+    return elapsed / Math.max(INTERVALS[Math.min(p.s, MAX_SCORE)] * DAY, .01 * DAY);
 }
 
 function show(q, id) {
@@ -167,7 +185,7 @@ function build_list(q) {
 	    + E.columns.concat(['Category', 'Score']).map(function(c) { return `<th>${c}</th>`; }).join('')
 	    + '</tr></thead><tbody>'
 	    + rows.map(function(r) {
-		const score = r.score === null ? '–' : `<span class="meter">${score_bar(r.score)}<span>${r.score} / 10</span></span>`;
+		const score = r.score === null ? '–' : `<span class="meter">${score_bar(r.score)}<span>${r.score} / ${MAX_SCORE}</span></span>`;
 		const cells = E.cells(r.x.item).concat([r.x.cats.join(', '), score]);
 		return '<tr>' + cells.map(function(c) { return `<td>${c}</td>`; }).join('') + '</tr>';
 	    }).join('')
@@ -355,6 +373,7 @@ function submit(q, dont_know) {
 function apply(q, res) {
     const S = q.S;
     const total = question_res(res);
+    const pts = q.E.points || DEFAULT_POINTS;
     if (S.res === null)
 	S.done++;
     else
@@ -368,11 +387,11 @@ function apply(q, res) {
 	else if (S.res !== null && S.res[i] === 'bad')
 	    p.w--;
 	if (res[i] === 'good') {
-	    p.s = Math.min(10, S.prev[i] + 1);
+	    p.s = Math.min(MAX_SCORE, S.prev[i] + pts.good);
 	    p.c++;
 	}
 	else if (res[i] === 'bad') {
-	    p.s = Math.max(0, S.prev[i] - 3);
+	    p.s = Math.max(0, S.prev[i] - pts.bad);
 	    p.w++;
 	}
 	else
@@ -395,7 +414,7 @@ function apply(q, res) {
 	note = `<em>${q.E.hint(S.cur[0])}</em>`;
     $(q, '.prompt').className = 'prompt ' + classes[total];
     function meter(i) {
-	return `<span class="meter">${score_bar(now[i])}<span>${now[i]} / 10</span></span>`;
+	return `<span class="meter">${score_bar(now[i])}<span>${now[i]} / ${MAX_SCORE}</span></span>`;
     }
     // A single item has the score in the banner, a group has one block per item.
     const single = S.cur.length === 1;
@@ -420,7 +439,7 @@ function finish(q) {
     });
     const wrong = rows.filter(function(x) { return x.res === 'bad'; });
     const partial = rows.filter(function(x) { return x.res === 'partial'; });
-    const mastered = rows.filter(function(x) { return x.now === 10 && x.prev < 10; });
+    const mastered = rows.filter(function(x) { return x.now === MAX_SCORE && x.prev < MAX_SCORE; });
     let text = `${S.good} correct, ${S.bad} incorrect`;
     if (S.partial)
 	text += `, ${S.partial} not counted`;
@@ -446,7 +465,7 @@ function finish(q) {
 // state and progress, so a running quiz is kept when switching to another tab.
 function create_quiz(E, root) {
     const q = { E, root, cats: {}, loaded: false, progress: {}, S: null, total_count: 20, failed: [], list_shown: false, list_built: false };
-    q.progress = load(storage_key(q, 'progress'), {});
+    q.progress = load_progress(q);
     $(q, '.count-title').textContent = `Number of ${E.plural}`;
     $(q, '.start').onclick = function() {
 	start(q);

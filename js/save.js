@@ -1,13 +1,14 @@
 // Export and import of all the scores (the progress of every exercise) in a
 // single JSON file:
-//   { "app": "learn-japanese", "version": 1, "exported": "2026-12-14T10:00:00.000Z",
+//   { "app": "learn-japanese", "version": 2, "exported": "2026-12-14T10:00:00.000Z",
 //     "progress": { "kanji": { "日": { "s": 5, "t": 1797194018524, "c": 5, "w": 0 } },
 //                   "vocab": { ... } } }
-// where s is the score (0-10), t the last time the item was answered (ms), and
-// c and w the numbers of correct and wrong answers.
+// where s is the score (0-20), t the last time the item was answered (ms), and
+// c and w the numbers of correct and wrong answers. The version 1 had scores
+// from 0 to 10: they are doubled when such a file is imported.
 
 function export_scores(quizzes) {
-    const data = { app: 'learn-japanese', version: 1, exported: new Date().toISOString(), progress: {} };
+    const data = { app: 'learn-japanese', version: 2, exported: new Date().toISOString(), progress: {} };
     Object.keys(quizzes).forEach(function(id) {
 	data.progress[id] = quizzes[id].progress;
     });
@@ -18,15 +19,16 @@ function export_scores(quizzes) {
     setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
 }
 
-// The valid scores of an exercise in an imported file, or null.
-function clean_progress(p) {
+// The valid scores of an exercise in an imported file (of the given version), or null.
+function clean_progress(p, version) {
     if (!p || typeof p !== 'object')
 	return null;
     const out = {};
     Object.keys(p).forEach(function(key) {
 	const x = p[key];
-	if (x && Number.isInteger(x.s) && x.s >= 0 && x.s <= 10)
-	    out[key] = { s: x.s, t: Number(x.t) || 0, c: Number(x.c) || 0, w: Number(x.w) || 0 };
+	const s = x && Number.isInteger(x.s) ? x.s * (version >= 2 ? 1 : 2) : -1;
+	if (s >= 0 && s <= MAX_SCORE)
+	    out[key] = { s, t: Number(x.t) || 0, c: Number(x.c) || 0, w: Number(x.w) || 0 };
     });
     return out;
 }
@@ -48,7 +50,7 @@ async function import_scores(quizzes, file) {
     }
     const scores = {};
     Object.keys(quizzes).forEach(function(id) {
-	const p = clean_progress(data.progress[id]);
+	const p = clean_progress(data.progress[id], data.version);
 	if (p)
 	    scores[id] = p;
     });
@@ -60,7 +62,7 @@ async function import_scores(quizzes, file) {
 	alert('This file contains no scores.');
 	return;
     }
-    if (!confirm(`Replace the current scores with the ones of this file (${summary})? Running quizzes will be stopped.`))
+    if (!confirm(`Replace the current scores with the ones of this file (${summary})?${data.version >= 2 ? '' : ' Its scores are from 0 to 10, they will be doubled.'} Running quizzes will be stopped.`))
 	return;
     Object.keys(scores).forEach(function(id) {
 	const q = quizzes[id];
