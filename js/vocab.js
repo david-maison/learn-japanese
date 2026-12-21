@@ -19,6 +19,11 @@ function vocab_norm(s) {
     return norm(s).replace(/[-_.]/g, '');
 }
 
+// The kanji of a word, each once.
+function vocab_kanji(w) {
+    return [...new Set([...(w.kanji || '')].filter(function(c) { return /[\u3400-\u4dbf\u4e00-\u9fff]/.test(c); }))];
+}
+
 EXERCISES.vocab = {
     id: 'vocab',
     label: 'Vocabulary',
@@ -39,6 +44,14 @@ EXERCISES.vocab = {
     // together, with a field for each reading.
     group: function(w) {
 	return w.kanji || w.kana;
+    },
+
+    // The kanji of a word are scored with it: +1 for each of them if the word is
+    // correct, -2 if it is wrong (they are registered if they are not saved yet).
+    related: function(w, res) {
+	return vocab_kanji(w).map(function(c) {
+	    return { exercise: 'kanji', key: c, delta: res === 'good' ? 1 : -2 };
+	});
     },
 
     grade: function(answer, w) {

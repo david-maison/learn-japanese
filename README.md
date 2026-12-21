@@ -60,6 +60,11 @@ score (0, 0, 0, ½, 1, 1, 1, 1½, 2, 3, 4, 5½, 7, 10½, 14, 22, 30, 45, 60, 90,
 days for the scores 0 to 20). The scores saved with the previous scale (0–10) are
 doubled automatically.
 
+In the Vocabulary exercise, the kanji of a word are scored too, in the Kanji
+exercise: +1 for each of them when the word is correct, −2 when it is wrong (a
+kanji that is not saved yet is registered with this score, and it is still asked
+as a new kanji). The panel of the answer shows these changes.
+
 For a reading like `tano.shii`, `tano` and `tano.shii` (also with `-` or `_`
 instead of the dot) are correct. `tanoshii` is accepted but not counted
 (yellow, score unchanged). Anything else, like `tanoshi.i`, is incorrect.

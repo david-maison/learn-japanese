@@ -9,6 +9,8 @@ const INTERVALS = [0, 0, 0, .5, 1, 1, 1, 1.5, 2, 3, 4, 5.5, 7, 10.5, 14, 22, 30,
 //   id, label, plural, dir (data folder), placeholder,
 //   size (font size of the prompt),
 //   points (optional): { good, bad } score change of an answer, DEFAULT_POINTS by default,
+//   related(item, res) (optional): the scores of other exercises that an answer changes,
+//   a list of { exercise, key, delta, label } for the result 'good' or 'bad' of the item,
 //   key(item): unique identifier of an item, used to store its progress,
 //   prompt(item): text displayed to the user,
 //   grade(answer, item): 'good', 'partial' or 'bad',
@@ -23,6 +25,9 @@ const INTERVALS = [0, 0, 0, .5, 1, 1, 1, 1.5, 2, 3, 4, 5.5, 7, 10.5, 14, 22, 30,
 //   group(item) (optional): items with the same group are asked together in one
 //   question, with one field for each of them (see make_questions).
 const EXERCISES = {};
+
+// The quizzes by exercise id, to score an item in another exercise (see `related`).
+const QUIZZES = {};
 
 function load(k, d) {
     try { return JSON.parse(localStorage.getItem(k)) ?? d; }
@@ -282,6 +287,7 @@ function ask(q) {
     S.cur = S.queue.shift();
     S.answered = false;
     S.res = null;
+    S.related_prev = new Map();
     $(q, '.prompt').textContent = q.E.prompt(S.cur[0]);
     $(q, '.prompt').style.fontSize = q.E.size;
     $(q, '.prompt').className = 'prompt';
@@ -323,6 +329,51 @@ function stats(q) {
     $(q, '.stats .good').textContent = `✓ ${S.good}`;
     $(q, '.stats .bad').textContent = `✗ ${S.bad}`;
     Object.assign($(q, '.bar'), { max: S.total, value: S.done });
+}
+
+// The changes of score of the other exercises caused by the results of the
+// current question, added up by target: Map of 'exercise|key' -> { exercise, key, delta, label }.
+function related_deltas(q, res) {
+    const deltas = new Map();
+    if (!q.E.related)
+	return deltas;
+    q.S.cur.forEach(function(item, i) {
+	if (res[i] === 'partial')
+	    return;
+	q.E.related(item, res[i]).forEach(function(r) {
+	    const id = r.exercise + '|' + r.key;
+	    if (!deltas.has(id))
+		deltas.set(id, { exercise: r.exercise, key: r.key, label: r.label || r.key, delta: 0 });
+	    deltas.get(id).delta += r.delta;
+	});
+    });
+    return deltas;
+}
+
+// Applies them from the score the targets had before the question, so that
+// answering again (after a "Mark as...") does not add the changes twice. A target
+// that is not saved yet is registered.
+function apply_related(q, deltas) {
+    const S = q.S;
+    const changed = new Set();
+    deltas.forEach(function(d, id) {
+	const target = QUIZZES[d.exercise];
+	if (!target)
+	    return;
+	const p = target.progress[d.key];
+	if (!S.related_prev.has(id))
+	    S.related_prev.set(id, p ? p.s : 0);
+	const s = Math.max(0, Math.min(MAX_SCORE, S.related_prev.get(id) + d.delta));
+	target.progress[d.key] = Object.assign(p || { s: 0, t: 0, c: 0, w: 0 }, { s });
+	changed.add(target);
+    });
+    changed.forEach(function(target) {
+	store(storage_key(target, 'progress'), target.progress);
+	if (target.loaded && !target.S)
+	    renderSetup(target);
+	else if (target.loaded)
+	    invalidate_list(target);
+    });
 }
 
 // The result of each item of the current question for the typed answers. A
@@ -403,6 +454,8 @@ function apply(q, res) {
 	return p.s;
     });
     store(storage_key(q, 'progress'), q.progress);
+    const related = related_deltas(q, res);
+    apply_related(q, related);
     S.log.set(S.cur.map(q.E.key).join('+'), { items: S.cur, prev: S.prev, res, now });
     S.res = res;
     $(q, '.idk').textContent = total === 'good' ? 'Mark as incorrect' : 'Mark as correct';
@@ -413,6 +466,9 @@ function apply(q, res) {
     if (total === 'partial' && q.E.hint)
 	note = `<em>${q.E.hint(S.cur[0])}</em>`;
     $(q, '.prompt').className = 'prompt ' + classes[total];
+    const related_line = related.size ? '<p class="related">Also scored: ' + [...related.values()].map(function(d) {
+        return `<span class="jp">${d.label}</span> ${d.delta > 0 ? '+' : d.delta < 0 ? '−' : '±'}${Math.abs(d.delta)}`;
+    }).join(' · ') + '</p>' : '';
     function meter(i) {
 	return `<span class="meter">${score_bar(now[i])}<span>${now[i]} / ${MAX_SCORE}</span></span>`;
     }
@@ -420,6 +476,7 @@ function apply(q, res) {
     const single = S.cur.length === 1;
     $(q, '.info').innerHTML = `<div class="banner ${classes[total]}"><span class="mark" lang="ja">${marks[total]}</span>`
 	+ `<span class="txt">${titles[total]}${note}</span>${single ? meter(0) : ''}</div>`
+        + related_line
 	+ (single ? q.E.info(S.cur[0]) : S.cur.map(function(item, i) {
 	    return `<div class="group-item ${classes[res[i]]}"><div class="group-head">`
 		+ `<span class="mark" lang="ja">${marks[res[i]]}</span>${meter(i)}</div>${q.E.info(item)}</div>`;
@@ -465,6 +522,7 @@ function finish(q) {
 // state and progress, so a running quiz is kept when switching to another tab.
 function create_quiz(E, root) {
     const q = { E, root, cats: {}, loaded: false, progress: {}, S: null, total_count: 20, failed: [], list_shown: false, list_built: false };
+    QUIZZES[E.id] = q;
     q.progress = load_progress(q);
     $(q, '.count-title').textContent = `Number of ${E.plural}`;
     $(q, '.start').onclick = function() {

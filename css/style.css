@@ -770,3 +770,14 @@ button.dialog-close {
 .group-item.ko .mark {
     color: var(--bad);
 }
+
+/* Scores of other exercises changed by an answer */
+.related {
+    margin: -.5rem 0 1rem;
+    font-size: .8rem;
+    color: var(--soft);
+}
+
+.related .jp {
+    font-size: 1rem;
+}
