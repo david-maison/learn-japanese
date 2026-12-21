@@ -247,6 +247,15 @@ EXERCISES.conj = {
     size: '3rem',
     categories: conjug_categories,
 
+    // The score is the one of the rule applied to the verb, shared by all the verbs
+    // of this rule in this form, not the one of the verb.
+    points: { good: 1, bad: 3 },
+    score_label: 'Rule score',
+
+    progress_key: function(c) {
+	return `${c.form}#${conjug_rule(conjug_form(c.form), c.word.type).types[0]}`;
+    },
+
     key: function(c) {
 	return `${c.word.kanji || ''}|${c.word.kana}#${c.form}`;
     },

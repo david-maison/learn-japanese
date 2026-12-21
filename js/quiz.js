@@ -9,6 +9,9 @@ const INTERVALS = [0, 0, 0, .5, 1, 1, 1, 1.5, 2, 3, 4, 5.5, 7, 10.5, 14, 22, 30,
 //   id, label, plural, dir (data folder), placeholder,
 //   size (font size of the prompt),
 //   points (optional): { good, bad } score change of an answer, DEFAULT_POINTS by default,
+//   progress_key(item) (optional): where the score of an item is saved, if it is shared
+//   by several items (a conjugation rule); `key` by default,
+//   score_label (optional): name of the score in the list, 'Score' by default,
 //   related(item, res) (optional): the scores of other exercises that an answer changes,
 //   a list of { exercise, key, delta, label } for the result 'good' or 'bad' of the item,
 //   key(item): unique identifier of an item, used to store its progress,
@@ -68,13 +71,29 @@ function storage_key(q, name) {
 // 10: they are doubled, which keeps their meaning.
 function load_progress(q) {
     const saved = load(storage_key(q, 'progress'), null);
+    // A progress per rule has no word keys (kanji|kana#form): drop those of a
+    // previous version, which cannot be converted.
+    if (q.E.progress_key) {
+	const p = saved || {};
+	Object.keys(p).forEach(function(key) {
+	    if (key.includes('|'))
+		delete p[key];
+	});
+	return p;
+    }
     if (saved)
-        return saved;
+	return saved;
     const old = load(`${q.E.id}-progress-v1`, {});
     Object.keys(old).forEach(function(key) {
-        old[key].s = Math.min(MAX_SCORE, old[key].s * 2);
+	old[key].s = Math.min(MAX_SCORE, old[key].s * 2);
     });
     return old;
+}
+
+// The key under which the score of an item is saved: its own key, unless the
+// exercise has a `progress_key`.
+function progress_key(q, item) {
+    return q.E.progress_key ? q.E.progress_key(item) : q.E.key(item);
 }
 
 function get_progress(q, key) {
@@ -83,7 +102,7 @@ function get_progress(q, key) {
 
 // How overdue an item is: time since last seen / target interval for its score.
 function overdue(q, item) {
-    const p = get_progress(q, q.E.key(item));
+    const p = get_progress(q, progress_key(q, item));
     const elapsed = p.t ? Date.now() - p.t : 365 * DAY;
     return elapsed / Math.max(INTERVALS[Math.min(p.s, MAX_SCORE)] * DAY, .01 * DAY);
 }
@@ -179,7 +198,7 @@ function selected_items(q, names) {
 function build_list(q) {
     const E = q.E;
     const rows = selected_items(q, selected_names(q)).map(function(x) {
-	const p = q.progress[E.key(x.item)];
+	const p = q.progress[progress_key(q, x.item)];
 	return { x, score: p ? p.s : null };
     });
     // An item never answered counts as 0.
@@ -187,7 +206,7 @@ function build_list(q) {
     let html = '<p>No category selected.</p>';
     if (rows.length)
 	html = `<p>${rows.length} ${E.plural}, weakest first.</p><table><thead><tr>`
-	    + E.columns.concat(['Category', 'Score']).map(function(c) { return `<th>${c}</th>`; }).join('')
+	    + E.columns.concat(['Category', E.score_label || 'Score']).map(function(c) { return `<th>${c}</th>`; }).join('')
 	    + '</tr></thead><tbody>'
 	    + rows.map(function(r) {
 		const score = r.score === null ? '–' : `<span class="meter">${score_bar(r.score)}<span>${r.score} / ${MAX_SCORE}</span></span>`;
@@ -413,7 +432,7 @@ function submit(q, dont_know) {
     S.answered = true;
     const res = dont_know ? S.cur.map(function() { return 'bad'; }) : grade_question(q, answers);
     inputs.forEach(function(i) { i.readOnly = true; });
-    S.prev = S.cur.map(function(item) { return get_progress(q, q.E.key(item)).s; });
+    S.prev = S.cur.map(function(item) { return get_progress(q, progress_key(q, item)).s; });
     $(q, '.submit').textContent = 'Next';
     apply(q, res);
     $(q, '.submit').focus();
@@ -431,7 +450,7 @@ function apply(q, res) {
 	S[question_res(S.res)]--;
     S[total]++;
     const now = S.cur.map(function(item, i) {
-	const key = q.E.key(item);
+	const key = progress_key(q, item);
 	const p = get_progress(q, key);
 	if (S.res !== null && S.res[i] === 'good')
 	    p.c--;
@@ -470,7 +489,7 @@ function apply(q, res) {
         return `<span class="jp">${d.label}</span> ${d.delta > 0 ? '+' : d.delta < 0 ? '−' : '±'}${Math.abs(d.delta)}`;
     }).join(' · ') + '</p>' : '';
     function meter(i) {
-	return `<span class="meter">${score_bar(now[i])}<span>${now[i]} / ${MAX_SCORE}</span></span>`;
+	return `<span class="meter" title="${q.E.score_label || 'Score'}">${score_bar(now[i])}<span>${now[i]} / ${MAX_SCORE}</span></span>`;
     }
     // A single item has the score in the banner, a group has one block per item.
     const single = S.cur.length === 1;

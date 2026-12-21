@@ -20,12 +20,14 @@ function export_scores(quizzes) {
 }
 
 // The valid scores of an exercise in an imported file (of the given version), or null.
-function clean_progress(p, version) {
+function clean_progress(p, version, quiz) {
     if (!p || typeof p !== 'object')
 	return null;
     const out = {};
     Object.keys(p).forEach(function(key) {
 	const x = p[key];
+	if (quiz.E.progress_key && key.includes('|'))
+	    return;
 	const s = x && Number.isInteger(x.s) ? x.s * (version >= 2 ? 1 : 2) : -1;
 	if (s >= 0 && s <= MAX_SCORE)
 	    out[key] = { s, t: Number(x.t) || 0, c: Number(x.c) || 0, w: Number(x.w) || 0 };
@@ -50,7 +52,7 @@ async function import_scores(quizzes, file) {
     }
     const scores = {};
     Object.keys(quizzes).forEach(function(id) {
-	const p = clean_progress(data.progress[id], data.version);
+	const p = clean_progress(data.progress[id], data.version, quizzes[id]);
 	if (p)
 	    scores[id] = p;
     });

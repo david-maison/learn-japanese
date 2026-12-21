@@ -65,6 +65,12 @@ exercise: +1 for each of them when the word is correct, −2 when it is wrong (a
 kanji that is not saved yet is registered with this score, and it is still asked
 as a new kanji). The panel of the answer shows these changes.
 
+In the Conjugation exercise, the score is the one of the rule, not of the verb:
+all the verbs that follow the same rule in the same form (the ます form of the
+ichidan verbs, the て form of the godan verbs in む, ぶ, ぬ...) share it, with a
+maximum of 20, +1 for a correct answer and −3 for a wrong one. The rules that
+are the weakest come first.
+
 For a reading like `tano.shii`, `tano` and `tano.shii` (also with `-` or `_`
 instead of the dot) are correct. `tanoshii` is accepted but not counted
 (yellow, score unchanged). Anything else, like `tanoshi.i`, is incorrect.
