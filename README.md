@@ -111,7 +111,9 @@ exercise) to a JSON file, and import such a file back, e.g. to move your
 progress to another browser or device (a file from the previous scale 0–10 is
 doubled when imported). Importing replaces the scores of the
 exercises found in the file and stops the running quizzes. Otherwise the scores
-are only stored in the browser (localStorage).
+are only stored in the browser (localStorage), like the last tab, the number of
+questions of each exercise (a preset or a custom number) and the ticked
+categories of the last quiz.
 
 ## Code
 

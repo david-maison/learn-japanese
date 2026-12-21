@@ -1,6 +1,7 @@
 const quizzes = {};
 
 function select_exercise(id) {
+    store('learn-japanese-tab-v1', id);
     document.querySelectorAll('nav [data-exercise]').forEach(function(b) {
 	b.setAttribute('aria-selected', b.dataset.exercise === id);
     });
@@ -43,4 +44,6 @@ document.querySelector('#import-file').onchange = function(e) {
 	import_scores(quizzes, file);
 };
 
-select_exercise('kanji');
+// Back to the tab of the last visit.
+const last_tab = load('learn-japanese-tab-v1', 'kanji');
+select_exercise(EXERCISES[last_tab] ? last_tab : 'kanji');

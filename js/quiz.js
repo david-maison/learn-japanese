@@ -160,9 +160,10 @@ function renderSetup(q) {
 	const help = q.E.help ? `<button class="help" data-cat="${n}" aria-label="Rules: ${n}" title="Rules">?</button>` : '';
 	return `<div class="cat"><label><input type="checkbox" value="${n}" ${sel.includes(n) ? 'checked' : ''}> ${n} (${q.cats[n].length} ${q.E.plural}, ${due} due)</label>${help}</div>`;
     }).join('');
+    // The last custom number, and the last choice (a preset or the custom number).
     const custom_count = load(storage_key(q, 'count'), 20);
-    $(q, '.count').value = custom_count
-    syncPresets(q, custom_count);
+    $(q, '.count').value = custom_count;
+    syncPresets(q, load(storage_key(q, 'total'), custom_count));
     invalidate_list(q);
 }
 
@@ -593,12 +594,15 @@ function create_quiz(E, root) {
     };
     $(q, '.count').oninput = function() {
 	const n = parseInt($(q, '.count').value);
-	if (n >= 1)
+	if (n >= 1) {
 	    store(storage_key(q, 'count'), n);
+	    store(storage_key(q, 'total'), n);
+	}
 	syncPresets(q, n);
     };
     q.root.querySelectorAll('.preset').forEach(function(b) {
 	b.onclick = function() {
+	    store(storage_key(q, 'total'), Number(b.dataset.n));
 	    syncPresets(q, b.dataset.n);
 	};
     });
