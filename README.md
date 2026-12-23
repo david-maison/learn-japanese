@@ -68,8 +68,7 @@ as a new kanji). The panel of the answer shows these changes.
 In the Conjugation exercise, the score is the one of the rule, not of the verb:
 all the verbs that follow the same rule in the same form (the ます form of the
 ichidan verbs, the て form of the godan verbs in む, ぶ, ぬ...) share it, with a
-maximum of 20, +1 for a correct answer and −3 for a wrong one. The rules that
-are the weakest come first.
+maximum of 20, +1 for a correct answer and −3 for a wrong one.
 
 The setup screen of each exercise starts with an overview: how many of its
 kanji, words or conjugation rules are mastered (score 20) out of the total, and
@@ -87,9 +86,16 @@ answers already given keep their score.
 ## Conjugation
 
 The Conjugation exercise asks for a verb in a given form, typed in romaji
-(`食べる` + ます form: `tabemasu`). A question is a (verb, form) pair, scored on
-its own. The categories of the setup screen are the forms; the `?` button next
-to each form opens its rules for each kind of verb. The forms are: ます, ましょう, た, て, ない.
+(`食べる` + ます form: `tabemasu`). What is practised is a rule of a form (the ます
+form of the ichidan verbs, the て form of the godan verbs in む, ぶ, ぬ...): the
+rule is chosen first, like the other exercises choose their items (the most
+overdue first), then a random verb that follows it, preferably one that was not
+asked yet in the session. A rule may come several times in a session, the
+weakest ones more often, and a rule that no verb follows is skipped. The
+categories of the setup screen are the forms, with their number of rules; the
+`?` button next to each form opens its rules for each kind of verb. "Show list"
+lists the rules with their score and the number of verbs that follow them. The
+forms are: ます, ましょう, た, て, ない.
 
 The verbs come from the files listed in `data/conjug.json`:
 

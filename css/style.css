@@ -836,3 +836,7 @@ button.dialog-close {
     background: var(--accent);
     transition: width .3s;
 }
+
+.list small {
+    color: var(--faint);
+}

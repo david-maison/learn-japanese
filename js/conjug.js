@@ -1,6 +1,7 @@
 // Conjugation exercise: type the romaji of a verb in a given form. The verbs come
-// from the files listed in data/conjug.json, the categories are the forms. A
-// question is a (verb, form) pair, scored on its own.
+// from the files listed in data/conjug.json, the categories are the forms. What is
+// practised and scored is a rule of a form (the ます form of the ichidan verbs):
+// the rule is chosen first, then a random verb that follows it.
 
 // The last kana of a godan verb -> the same row in い (stem of the ます form).
 const CONJUG_I_ROW = {
@@ -205,6 +206,12 @@ function conjug_form(id) {
     return CONJUG_FORMS.find(function(f) { return f.id === id; });
 }
 
+// The key of a rule of a form, under which its score is saved. The rules (the
+// items of the categories) and the questions both have a `form` and a `rule`.
+function conjug_rule_key(x) {
+    return `${x.form}#${x.rule.types[0]}`;
+}
+
 // A question for a word and a form, or null if the word is not a verb that can
 // be conjugated. A noun that takes する is asked with する.
 function conjug_item(w, form) {
@@ -215,7 +222,7 @@ function conjug_item(w, form) {
     const answer = form.conjugate(kana, w.type);
     if (!answer)
 	return null;
-    return { word: w, form: form.id, text: (w.kanji || w.kana) + suffix, kana, answer };
+    return { word: w, form: form.id, rule: conjug_rule(form, w.type), text: (w.kanji || w.kana) + suffix, kana, answer };
 }
 
 async function conjug_categories() {
@@ -226,9 +233,16 @@ async function conjug_categories() {
     const skipped = [...words.values()].filter(function(w) { return !CONJUG_TYPES.includes(w.type); });
     if (skipped.length)
 	console.warn(`${skipped.length} word(s) skipped, no verb type: ${skipped.map(function(w) { return w.kanji || w.kana; }).join(' ')}`);
+    // The items of a category are the rules of the form that at least one verb
+    // follows, with these verbs. A rule without verb is skipped.
     const cats = {};
     CONJUG_FORMS.forEach(function(form) {
-	cats[form.label] = [...words.values()].map(function(w) { return conjug_item(w, form); }).filter(Boolean);
+	cats[form.label] = form.rules.map(function(rule) {
+	    const verbs = [...words.values()].filter(function(w) {
+		return rule.types.includes(w.type) && conjug_item(w, form);
+	    });
+	    return { form: form.id, rule, verbs };
+	}).filter(function(r) { return r.verbs.length; });
     });
     return cats;
 }
@@ -241,7 +255,8 @@ function conjug_rule(form, type) {
 EXERCISES.conj = {
     id: 'conj',
     label: 'Conjugation',
-    plural: 'verbs',
+    plural: 'rules',
+    count_label: 'questions',
     source: 'data/conjug.json',
     placeholder: 'Conjugated verb in romaji',
     size: '3rem',
@@ -251,14 +266,31 @@ EXERCISES.conj = {
     // of this rule in this form, not the one of the verb.
     points: { good: 1, bad: 3 },
     score_label: 'Rule score',
-    units: 'rules',
+    progress_key: conjug_rule_key,
 
-    progress_key: function(c) {
-	return `${c.form}#${conjug_rule(conjug_form(c.form), c.word.type).types[0]}`;
+    // Rules have the key of their score, the questions (a verb and a rule) add the verb.
+    key: function(x) {
+	return x.word ? `${conjug_rule_key(x)}|${x.word.kanji || ''}|${x.word.kana}` : conjug_rule_key(x);
     },
 
-    key: function(c) {
-	return `${c.word.kanji || ''}|${c.word.kana}#${c.form}`;
+    // Picks a rule like the other exercises pick their items (the most overdue first, a
+    // bit at random), then a random verb that follows it, one not asked yet if possible.
+    pick: function(q, S) {
+	let best = null;
+	let best_r = -1;
+	S.pool.forEach(function(r) {
+	    const ratio = overdue(q, r) * (.8 + Math.random() * .4);
+	    if (ratio > best_r) {
+		best = r;
+		best_r = ratio;
+	    }
+	});
+	const asked = function(w) { return S.used.has(`${conjug_rule_key(best)}|${w.kanji || ''}|${w.kana}`); };
+	const fresh = best.verbs.filter(function(w) { return !asked(w); });
+	const verbs = fresh.length ? fresh : best.verbs;
+	const w = verbs[Math.floor(Math.random() * verbs.length)];
+	S.used.add(`${conjug_rule_key(best)}|${w.kanji || ''}|${w.kana}`);
+	return conjug_item(w, conjug_form(best.form));
     },
 
     prompt: function(c) {
@@ -274,7 +306,7 @@ EXERCISES.conj = {
     },
 
     info: function(c) {
-	const r = conjug_rule(conjug_form(c.form), c.word.type);
+	const r = c.rule;
 	return `<div class="word-reading"><span class="kana" lang="ja">${c.answer}</span>`
 	    + `<span class="romaji">${kana_to_romaji(c.answer)}</span></div>`
 	    + `<div class="sense">${list(c.word.meanings)}</div>`
@@ -286,10 +318,12 @@ EXERCISES.conj = {
 	return `<span class="jp">${c.text}</span> ${c.answer} (${kana_to_romaji(c.answer)})`;
     },
 
-    columns: ['Verb', 'Answer', 'Type'],
+    // The list shows the rules, with the number of verbs that follow each of them.
+    columns: ['Rule', 'What to do', 'Example', 'Verbs'],
 
-    cells: function(c) {
-	return [`<span class="jp">${c.text}</span>`, `${c.answer} (${kana_to_romaji(c.answer)})`, c.word.type];
+    cells: function(r) {
+	return [`${r.rule.who}<br><small>${r.rule.types.join(', ')}</small>`, r.rule.rule,
+	    `<span class="jp">${r.rule.ex[0]} → ${r.rule.ex[1]}</span>`, r.verbs.length];
     },
 
     // The rules of a form (the category is its label) for each kind of verb.
