@@ -1,4 +1,7 @@
 [
+  {"kanji":"日本","kana":"にほん","meanings":["Japon"]}
   {"kanji":"中国","kana":"ちゅうごく","meanings":["Chine"]},
-  {"kanji":"韓国","kana":"かんこく","meanings":["Corée du sud"]}
+  {"kanji":"韓国","kana":"かんこく","meanings":["Corée du sud"]},
+  {"kanji":"英語","kana":"えいご","meanings":["Anglais (langue)"]},
+  {"kanji":"日本語","kana":"にほんご","meanings":["Japonais (langue)"]}
 ]

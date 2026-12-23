@@ -83,5 +83,6 @@
   {"character":"意","onyomi":["i"],"kunyomi":[],"meanings":["idée","esprit","pensée"]},
   {"character":"味","onyomi":["mi"],"kunyomi":["aji","aji.wau"],"meanings":["goût"]},
   {"character":"音","onyomi":["on","in","-non"],"kunyomi":["oto","ne"],"meanings":["son", "bruit"]},
-  {"character":"楽","onyomi":["gaku","raku","gou"],"kunyomi":["tano.shii","tano.shimu","kono.mu"],"meanings":["agréable","musique"]}
+  {"character":"楽","onyomi":["gaku","raku","gou"],"kunyomi":["tano.shii","tano.shimu","kono.mu"],"meanings":["agréable","musique"]},
+  {"character":"社","onyomi":["sha"],"kunyomi":["yashiro"],"meanings":["sanctuaire"]}
 ]

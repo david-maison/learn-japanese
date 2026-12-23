@@ -68,5 +68,6 @@
   {"character":"遠","onyomi":["en","on"],"kunyomi":["too.i"],"meanings":["loin"]},
   {"character":"働","onyomi":["dou"],"kunyomi":["hatara.ku"],"meanings":["travailler"]},
   {"character":"箱","onyomi":["sou"],"kunyomi":["hako"],"meanings":["boîte","coffre"]},
-  {"character":"次","onyomi":["ji","shi"],"kunyomi":["tsu.gu","tsugi"],"meanings":["suivant"]}
+  {"character":"次","onyomi":["ji","shi"],"kunyomi":["tsu.gu","tsugi"],"meanings":["suivant"]},
+  {"character":"神","onyomi":["shin","jin"],"kunyomi":["kami","kan","kou"],"meanings":["dieu","esprit","âme"]}
 ]

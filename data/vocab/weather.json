@@ -1,0 +1,13 @@
+[
+  {"kanji":"天気","kana":"てんき","meanings":["temps (météo)"]},
+  {"kanji":"風","kana":"かぜ","meanings":["vent"]},
+  {"kanji":"雨","kana":"あめ","meanings":["pluie"]},
+  {"kanji":"雪","kana":"ゆき","meanings":["neige"]},
+  {"kanji":"雲","kana":"くも","meanings":["nuage"]},
+  {"kanji":"吹く","kana":"ふく","type":"v5k","meanings":["souffler"]},
+  {"kanji":"降る","kana":"ふる","type":"v5r","meanings":["tomber (pluie, neige)"]},
+  {"kanji":"寒い","kana":"さむい","type":"adj-i","meanings":["froid (temps qu'il fait)"]},
+  {"kanji":"涼しい","kana":"すずしい","type":"adj-i","meanings":["frais (temps qu'il fait, agréable)"]},
+  {"kanji":"暖かい","kana":"あたたかい","type":"adj-i","meanings":["doux (temps qu'il fait)","chaud (temps qu'il fait)"]},
+  {"kanji":"暑い","kana":"あつい","type":"adj-i","meanings":["chaud (temps qu'il fait)"]},
+]

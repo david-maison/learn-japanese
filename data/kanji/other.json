@@ -3,5 +3,6 @@
   {"character":"身","onyomi":["shin"],"kunyomi":["mi"],"meanings":["corps","soi-même"]},
   {"character":"無","onyomi":["mu","bu"],"kunyomi":["na.i"],"meanings":["vide","rien"]},
   {"character":"韓","onyomi":["kan"],"kunyomi":["kara","igeta"],"meanings":["Corée"]},
-  {"character":"賑","onyomi":["shin"],"kunyomi":["nigi.wai","nigi.yaka","nigi.wasu","nigi.wau"],"meanings":["prospère"]}
+  {"character":"賑","onyomi":["shin"],"kunyomi":["nigi.wai","nigi.yaka","nigi.wasu","nigi.wau"],"meanings":["prospère"]},
+  {"character":"誰","onyomi":["sui"],"kunyomi":["dare","tare","ta"],"meanings":["qui","quelqu'un"]}
 ]

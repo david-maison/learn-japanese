@@ -21,5 +21,12 @@
   {"kana":"りんご","meanings":["pomme"]},
   {"kana":"ねぎ","meanings":["ciboule","oignon vert"]},
   {"kana":"トマト","meanings":["tomate"]},
-  {"kana":"にんじん","meanings":["carotte"]}
+  {"kana":"にんじん","meanings":["carotte"]},
+  {"kana":"ラーメン","meanings":["ramen"]},
+  {"kanji":"桃","kana":"もも","meanings":["pêche"]},
+  {"kanji":"弁当","kana":"べんとう","meanings":["panier-repas (bentō)"]},
+  {"kana":"パン","meanings":["pain"]},
+  {"kana":"コーヒー","meanings":["café"]},
+  {"kanji":"水","kana":"みず","meanings":["eau"]},
+  {"kana":"うどん","meanings":["nouilles japonaises épaisses"]}
 ]

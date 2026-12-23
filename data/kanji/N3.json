@@ -41,5 +41,6 @@
   {"character":"忙","onyomi":["bou"],"kunyomi":["isoga.shii"],"meanings":["occupé","affairé"]},
   {"character":"昨","onyomi":["saku"],"kunyomi":[],"meanings":["précédent","d'hier"]},
   {"character":"達","onyomi":["tatsu"],"kunyomi":["tachi"],"meanings":["pluriel (personnes)","atteindre"]},
-  {"character":"違","onyomi":["i"],"kunyomi":["chiga.u"],"meanings":["être différent","se tromper"]}
+  {"character":"違","onyomi":["i"],"kunyomi":["chiga.u"],"meanings":["être différent","se tromper"]},
+  {"character":"符","onyomi":["fu"],"kunyomi":[],"meanings":["jeton","marque","signe"]}
 ]

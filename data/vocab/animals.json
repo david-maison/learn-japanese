@@ -1,0 +1,12 @@
+[
+  {"kanji":"動物","kana":"どうぶつ","meanings":["animal"]},
+  {"kanji":"犬","kana":"いぬ","meanings":["chien"]},
+  {"kanji":"猫","kana":"ねこ","meanings":["chat"]},
+  {"kanji":"馬","kana":"うま","meanings":["cheval"]},
+  {"kanji":"鳥","kana":"とり","meanings":["oiseau"]},
+  {"kanji":"牛","kana":"うし","meanings":["vache","bœuf"]},
+  {"kanji":"豚","kana":"ぶた","meanings":["cochon","porc"]},
+  {"kanji":"虫","kana":"むし","meanings":["insecte"]},
+  {"kana":"ペット","meanings":["animal de compagnie"]},
+  {"kana":"さる","meanings":["singe"]}
+]

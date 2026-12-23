@@ -1,6 +1,4 @@
 [
-  {"kanji":"吹く","kana":"ふく","type":"v5k","meanings":["souffler"]},
-  {"kanji":"降る","kana":"ふる","type":"v5r","meanings":["tomber (pluie, neige)"]},
   {"kanji":"乗る","kana":"のる","type":"v5r","meanings":["monter (dans un véhicule)"]},
   {"kanji":"描く","kana":"かく","type":"v5k","meanings":["dessiner","peindre"],"note":"≠ 書く (écrire)"},
   {"kanji":"渡す","kana":"わたす","type":"v5s","meanings":["remettre","donner (en main)"]},
@@ -32,5 +30,15 @@
   {"kanji":"持つ","kana":"もつ","type":"v5t","meanings":["avoir","posséder","tenir","porter"]},
   {"kanji":"働く","kana":"はたらく","type":"v5k","meanings":["travailler"]},
   {"kana":"できる","type":"v1","meanings":["pouvoir","être capable de"]},
-  {"kana":"かかる","type":"v5r","meanings":["prendre du temps","coûter de l'argent"]}
+  {"kana":"かかる","type":"v5r","meanings":["prendre du temps","coûter de l'argent"]},
+  {"kana":"見る","type":"v1","meanings":["voir","regarder"]},
+  {"kanji":"聞く","kana":"きく","type":"v5k","meanings":["écouter","demander"]},
+  {"kana":"わかる","type":"v5r","meanings":["comprendre","savoir"]},
+  {"kanji":"電話する","kana":"でんわする","type":"vs","meanings":["téléphoner"]},
+  {"kana":"もらう","type":"v5u","meanings":["recevoir (implique de la gratitude ou gentillesse)"]},
+  {"kanji":"書く","kana":"かく","type":"v5k","meanings":["écrire"]},
+  {"kanji":"買う","kana":"かう","type":"v5u","meanings":["acheter"]},
+  {"kana":"ある","type":"v5r-i","meanings":["exister","être (pour les choses qui ne peuvent pas se déplacer par elles-mêmes)"]},
+  {"kana":"いる","type":"v1","meanings":["exister","être (pour les choses qui peuvent se déplacer par elles-mêmes)"]},
+  {"kanji":"行く","kana":"いく","type":"v5k-s","meanings":["aller"]}
 ]

@@ -1,5 +1,6 @@
 [
-  {"kanji":"勉強","kana":"べんきょう","type":"vs","meanings":["étude"],"note":"勉強する : étudier"},
+  {"kanji":"勉強","kana":"べんきょう","type":"vs","meanings":["étude"]},
+  {"kanji":"勉強する","kana":"べんきょう","type":"vs","meanings":["étudier"]},
   {"kanji":"先生","kana":"せんせい","meanings":["professeur"]},
   {"kana":"テスト","type":"vs","meanings":["test","examen"]},
   {"kanji":"大学生","kana":"だいがくせい","meanings":["étudiant d'université"]},

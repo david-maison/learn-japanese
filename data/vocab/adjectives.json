@@ -1,8 +1,4 @@
 [
-  {"kanji":"寒い","kana":"さむい","type":"adj-i","meanings":["froid (temps qu'il fait)"]},
-  {"kanji":"涼しい","kana":"すずしい","type":"adj-i","meanings":["frais (agréable)"]},
-  {"kanji":"暖かい","kana":"あたたかい","type":"adj-i","meanings":["doux (temps qu'il fait)","chaud (temps qu'il fait)"]},
-  {"kanji":"暑い","kana":"あつい","type":"adj-i","meanings":["chaud (temps qu'il fait)"]},
   {"kanji":"熱い","kana":"あつい","type":"adj-i","meanings":["brûlant (objet)","chaud (objet)"]},
   {"kanji":"温かい","kana":"あたたかい","type":"adj-i","meanings":["tiède (objet)","chaud (objet)"]},
   {"kanji":"冷たい","kana":"つめたい","type":"adj-i","meanings":["froid (au toucher)"]},
@@ -32,5 +28,18 @@
   {"kanji":"無理","kana":"むり","type":"adj-na","meanings":["impossible"]},
   {"kana":"いろいろ","type":"adj-na","meanings":["divers"]},
   {"kanji":"嬉しい","kana":"うれしい","type":"adj-i","meanings":["heureux"]},
-  {"kanji":"賑やか","kana":"にぎやか","type":"adj-na","meanings":["animé"]}
+  {"kanji":"賑やか","kana":"にぎやか","type":"adj-na","meanings":["animé"]},
+  {"kana":"たくさん","type":"adj-na","meanings":["beaucoup"]},
+  {"kana":"あまり","type":"adj-na","meanings":["pas très","pas beaucoup"]},
+  {"kana":"やさしい","type":"adj-i","meanings":["facile"]},
+  {"kana":"すごい","type":"adj-i","meanings":["incroyable","génial"]},
+  {"kana":"ぬるい","type":"adj-i","meanings":["tiède"]},
+  {"kana":"きれい","type":"adj-na","meanings":["beau","propre"]},
+  {"kana":"かわいい","type":"adj-i","meanings":["mignon"]},
+  {"kana":"いい","type":"adj-i","meanings":["bon","bien"]},
+  {"kanji":"小さい","kana":"ちいさい","type":"adj-i","meanings":["petit"]},
+  {"kanji":"大きい","kana":"おおきい","type":"adj-i","meanings":["grand","gros"]},
+  {"kana":"つまらない","type":"adj-i","meanings":["ennuyeux"]},
+  {"kanji":"大人","kana":"おとな","type":"adj-na","meanings":["adulte"]},
+  {"kana":"おいしい","type":"adj-i","meanings":["délicieux"]}
 ]

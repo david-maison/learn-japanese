@@ -5,5 +5,15 @@
   {"kanji":"お願いします","kana":"おねがいします","meanings":["s'il vous plaît"]},
   {"kanji":"本当","kana":"ほんとう","type":"adj-na","meanings":["vrai","vraiment"]},
   {"kana":"ごめん","meanings":["désolé (familier)"]},
-  {"kana":"うるさい","type":"adj-i","meanings":["bruyant","agaçant","tais-toi"]}
+  {"kana":"うるさい","type":"adj-i","meanings":["bruyant","agaçant","tais-toi"]},
+  {"kana":"ちょっと","meanings":["un peu (familier)"]},
+  {"kana":"すごく","meanings":["très","extrêmement"]},
+  {"kanji":"少し","kana":"すこし","meanings":["un peu"]},
+  {"kana":"えっと","meanings":["euh..."]},
+  {"kana":"ようこそ","meanings":["bienvenue"]},
+  {"kana":"もしもし","meanings":["Allô (au téléphone)"]},
+  {"kana":"いつも","meanings":["toujours","habituellement"]},
+  {"kana":"よく","meanings":["souvent"]},
+  {"kanji":"毎日","kana":"まいにち","meanings":["tous les jours"]},
+  {"kana":"すみません","meanings":["désolé","excusez-moi"]}
 ]
