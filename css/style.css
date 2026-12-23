@@ -781,3 +781,58 @@ button.dialog-close {
 .related .jp {
     font-size: 1rem;
 }
+
+/* Overview of the progress of an exercise */
+.overview {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 14rem;
+    gap: .35rem;
+    padding: .8rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+}
+
+.stat-label {
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+.stat-value {
+    font-size: .95rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+}
+
+.stat-value b {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.pbar {
+    display: block;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+}
+
+.pbar i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width .3s;
+}

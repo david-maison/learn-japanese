@@ -251,6 +251,7 @@ EXERCISES.conj = {
     // of this rule in this form, not the one of the verb.
     points: { good: 1, bad: 3 },
     score_label: 'Rule score',
+    units: 'rules',
 
     progress_key: function(c) {
 	return `${c.form}#${conjug_rule(conjug_form(c.form), c.word.type).types[0]}`;

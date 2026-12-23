@@ -12,6 +12,7 @@ const INTERVALS = [0, 0, 0, .5, 1, 1, 1, 1.5, 2, 3, 4, 5.5, 7, 10.5, 14, 22, 30,
 //   progress_key(item) (optional): where the score of an item is saved, if it is shared
 //   by several items (a conjugation rule); `key` by default,
 //   score_label (optional): name of the score in the list, 'Score' by default,
+//   units (optional): what is scored, shown in the overview ('rules'), `plural` by default,
 //   related(item, res) (optional): the scores of other exercises that an answer changes,
 //   a list of { exercise, key, delta, label } for the result 'good' or 'bad' of the item,
 //   key(item): unique identifier of an item, used to store its progress,
@@ -153,6 +154,41 @@ async function activate(q) {
 	$(q, q.S.answered ? '.submit' : '.answer').focus();
 }
 
+// How far the exercise is mastered: the items at the maximum score, and the points
+// (sum of the scores) over the maximum points (sum of the maximum scores). The
+// items of all the categories count once, and those that share a score (the verbs
+// of a conjugation rule) count as one.
+function overview(q) {
+    const seen = new Set();
+    let mastered = 0;
+    let points = 0;
+    Object.keys(q.cats).forEach(function(name) {
+	q.cats[name].forEach(function(item) {
+	    const key = progress_key(q, item);
+	    if (seen.has(key))
+		return;
+	    seen.add(key);
+	    const p = q.progress[key];
+	    points += p ? p.s : 0;
+	    if (p && p.s >= MAX_SCORE)
+		mastered++;
+	});
+    });
+    return { total: seen.size, mastered, points, max: seen.size * MAX_SCORE };
+}
+
+function render_overview(q) {
+    const o = overview(q);
+    function stat(label, value, of, unit) {
+	const width = o.total ? Math.round(100 * value / of) : 0;
+	return `<div class="stat"><span class="stat-label">${label}</span>`
+	    + `<span class="stat-value">${o.total ? `<b>${value.toLocaleString()}</b> / ${of.toLocaleString()}${unit}` : '–'}</span>`
+	    + `<span class="pbar"><i style="width:${width}%"></i></span></div>`;
+    }
+    $(q, '.overview').innerHTML = stat('Mastered', o.mastered, o.total, ' ' + (q.E.units || q.E.plural))
+	+ stat('Points', o.points, o.max, '');
+}
+
 function renderSetup(q) {
     const sel = load(storage_key(q, 'selected'), Object.keys(q.cats));
     $(q, '.cats').innerHTML = Object.keys(q.cats).map(function(n) {
@@ -164,6 +200,7 @@ function renderSetup(q) {
     const custom_count = load(storage_key(q, 'count'), 20);
     $(q, '.count').value = custom_count;
     syncPresets(q, load(storage_key(q, 'total'), custom_count));
+    render_overview(q);
     invalidate_list(q);
 }
 

@@ -71,6 +71,11 @@ ichidan verbs, the て form of the godan verbs in む, ぶ, ぬ...) share it, wi
 maximum of 20, +1 for a correct answer and −3 for a wrong one. The rules that
 are the weakest come first.
 
+The setup screen of each exercise starts with an overview: how many of its
+kanji, words or conjugation rules are mastered (score 20) out of the total, and
+the points (the sum of the scores) out of the maximum (20 for each of them). It
+counts all the categories, not only the ticked ones.
+
 For a reading like `tano.shii`, `tano` and `tano.shii` (also with `-` or `_`
 instead of the dot) are correct. `tanoshii` is accepted but not counted
 (yellow, score unchanged). Anything else, like `tanoshi.i`, is incorrect.
