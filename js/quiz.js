@@ -13,6 +13,10 @@ const INTERVALS = [0, 0, 0, .5, 1, 1, 1, 1.5, 2, 3, 4, 5.5, 7, 10.5, 14, 22, 30,
 //   by several items (a conjugation rule); `key` by default,
 //   score_label (optional): name of the score in the list, 'Score' by default,
 //   units (optional): what is scored, shown in the overview ('rules'), `plural` by default,
+//   count_label (optional): what the number of the setup screen counts, `plural` by default,
+//   pick(q, S) (optional): picks the next question when it is asked (an item), among the
+//   items S.pool of the selected categories and with the quiz state S, instead of
+//   choosing all the questions in advance, so that an item can be asked several times,
 //   related(item, res) (optional): the scores of other exercises that an answer changes,
 //   a list of { exercise, key, delta, label } for the result 'good' or 'bad' of the item,
 //   key(item): unique identifier of an item, used to store its progress,
@@ -322,7 +326,12 @@ function start(q) {
     const names = selected_names(q);
     store(storage_key(q, 'selected'), names);
     const n = Math.max(1, parseInt(q.total_count) || 20);
-    const questions = make_questions(q, selected_items(q, names)).map(function(question) {
+    const pool = selected_items(q, names);
+    if (q.E.pick) {
+	begin_picking(q, pool.map(function(x) { return x.item; }), n);
+	return;
+    }
+    const questions = make_questions(q, pool).map(function(question) {
 	return { question, r: question_ratio(q, question) * (.8 + Math.random() * .4) };
     }).sort(function(a, b) { return b.r - a.r; }).slice(0, n).map(function(x) { return x.question; });
     begin(q, questions);
@@ -337,11 +346,29 @@ function begin(q, questions) {
     ask(q);
 }
 
+// Start a quiz of n questions that are not chosen in advance: each one is picked
+// by the exercise when it is asked, among the items of the pool.
+function begin_picking(q, pool, n) {
+    if (!pool.length)
+	return;
+    q.S = { queue: [], total: n, asked: 0, pool, used: new Set(), done: 0, good: 0, bad: 0, partial: 0, log: new Map(), cur: null, answered: false };
+    show(q, 'session');
+    ask(q);
+}
+
 function ask(q) {
     const S = q.S;
-    if (!S.queue.length)
+    if (S.pool) {
+	const item = S.asked < S.total ? q.E.pick(q, S) : null;
+	if (!item)
+	    return finish(q);
+	S.asked++;
+	S.cur = [item];
+    }
+    else if (!S.queue.length)
 	return finish(q);
-    S.cur = S.queue.shift();
+    else
+	S.cur = S.queue.shift();
     S.answered = false;
     S.res = null;
     S.related_prev = new Map();
@@ -570,7 +597,7 @@ function finish(q) {
     // A question with a wrong item is replayed whole.
     q.failed = L.filter(function(x) { return x.res.includes('bad'); }).map(function(x) { return x.items; });
     $(q, '.replay').hidden = !q.failed.length;
-    $(q, '.replay').textContent = `Replay failed ${q.E.plural} (${q.failed.length})`;
+    $(q, '.replay').textContent = `Replay failed ${q.E.count_label || q.E.plural} (${q.failed.length})`;
     $(q, '.again').className = q.failed.length ? 'again' : 'again primary';
     show(q, 'summary');
 }
@@ -581,7 +608,7 @@ function create_quiz(E, root) {
     const q = { E, root, cats: {}, loaded: false, progress: {}, S: null, total_count: 20, failed: [], list_shown: false, list_built: false };
     QUIZZES[E.id] = q;
     q.progress = load_progress(q);
-    $(q, '.count-title').textContent = `Number of ${E.plural}`;
+    $(q, '.count-title').textContent = `Number of ${E.count_label || E.plural}`;
     $(q, '.start').onclick = function() {
 	start(q);
     };
