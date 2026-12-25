@@ -1,0 +1,18 @@
+[
+  {"kanji":"家族","kana":"かぞく","meanings":["famille"]},
+  {"kanji":"主人","kana":"しゅじん","meanings":["chef de famille","mari","propriétaire","employeur"]},
+  {"kanji":"子供","kana":"こども","meanings":["enfant"]},
+  {"kanji":"夫","kana":"おっと","meanings":["époux (en parlant de sa famille à quelqu'un)"]},
+  {"kana":"つま","meanings":["épouse (en parlant de sa famille à quelqu'un)"]},
+  {"kanji":"息子","kana":"むすこ","meanings":["fils (enfant)"]},
+  {"kanji":"娘","kana":"むすめ","meanings":["fille (enfant)","jeune femme non-mariée"]},
+  {"kanji":"兄","kana":"あに","meanings":["grand frère"]},
+  {"kanji":"姉","kana":"あね","meanings":["grande soeur"]},
+  {"kanji":"弟","kana":"おとうと","meanings":["petit frère"]},
+  {"kanji":"妹","kana":"いもうと","meanings":["petite soeur"]},
+  {"kanji":"兄弟","kana":"きょうだい","meanings":["frères/soeurs"]},
+  {"kanji":"祖父","kana":"そふ","meanings":["grand-père (en parlant de sa famille à quelqu'un)"]},
+  {"kanji":"祖母","kana":"そぼ","meanings":["grand-mère (en parlant de sa famille à quelqu'un)"]},
+  {"kanji":"叔父","kana":"おじ","meanings":["oncle"]},
+  {"kanji":"叔母","kana":"おば","meanings":["tante"]}
+]

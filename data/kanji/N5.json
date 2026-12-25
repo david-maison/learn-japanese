@@ -82,7 +82,13 @@
   {"character":"理","onyomi":["ri"],"kunyomi":["kotowari"],"meanings":["logique","raison","justice","vérité"]},
   {"character":"意","onyomi":["i"],"kunyomi":[],"meanings":["idée","esprit","pensée"]},
   {"character":"味","onyomi":["mi"],"kunyomi":["aji","aji.wau"],"meanings":["goût"]},
-  {"character":"音","onyomi":["on","in","-non"],"kunyomi":["oto","ne"],"meanings":["son", "bruit"]},
+  {"character":"音","onyomi":["on","in","-non"],"kunyomi":["oto","ne"],"meanings":["son","bruit"]},
   {"character":"楽","onyomi":["gaku","raku","gou"],"kunyomi":["tano.shii","tano.shimu","kono.mu"],"meanings":["agréable","musique"]},
-  {"character":"社","onyomi":["sha"],"kunyomi":["yashiro"],"meanings":["sanctuaire"]}
+  {"character":"社","onyomi":["sha"],"kunyomi":["yashiro"],"meanings":["sanctuaire"]},
+  {"character":"族","onyomi":["zoku"],"kunyomi":[],"meanings":["famille"]},
+  {"character":"主","onyomi":["shu","su","shuu"],"kunyomi":["nushi","omo","aruji"],"meanings":["chef","maître"]},
+  {"character":"兄","onyomi":["kei","kyou"],"kunyomi":["ani"],"meanings":["grand frère"]},
+  {"character":"姉","onyomi":["shi"],"kunyomi":["ane","haha"],"meanings":["grande soeur"]},
+  {"character":"弟","onyomi":["tei","dai","de"],"kunyomi":["otouto"],"meanings":["petit frère"]},
+  {"character":"妹","onyomi":["mai"],"kunyomi":["imouto"],"meanings":["petite soeur"]}
 ]

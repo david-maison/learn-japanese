@@ -69,5 +69,9 @@
   {"character":"働","onyomi":["dou"],"kunyomi":["hatara.ku"],"meanings":["travailler"]},
   {"character":"箱","onyomi":["sou"],"kunyomi":["hako"],"meanings":["boîte","coffre"]},
   {"character":"次","onyomi":["ji","shi"],"kunyomi":["tsu.gu","tsugi"],"meanings":["suivant"]},
-  {"character":"神","onyomi":["shin","jin"],"kunyomi":["kami","kan","kou"],"meanings":["dieu","esprit","âme"]}
+  {"character":"神","onyomi":["shin","jin"],"kunyomi":["kami","kan","kou"],"meanings":["dieu","esprit","âme"]},
+  {"character":"供","onyomi":["kyou","ku","kuu","gu"],"kunyomi":["sona.eru","tomo","domo"],"meanings":["cadeau","présent"]},
+  {"character":"息","onyomi":["soku"],"kunyomi":["iki"],"meanings":["respiration","souffle","fils (enfant)","repos"]},
+  {"character":"娘","onyomi":["jou"],"kunyomi":["musume","ko"],"meanings":["fille"]},
+  {"character":"祖","onyomi":["so"],"kunyomi":[],"meanings":["ancêtre","fondateur"]}
 ]
