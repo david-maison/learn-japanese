@@ -1,14 +1,15 @@
 // Export and import of all the scores (the progress of every exercise) in a
 // single JSON file:
-//   { "app": "learn-japanese", "version": 2, "exported": "2026-12-14T10:00:00.000Z",
+//   { "app": "learn-japanese", "version": 3, "exported": "2026-12-14T10:00:00.000Z",
 //     "progress": { "kanji": { "日": { "s": 5, "t": 1797194018524, "c": 5, "w": 0 } },
 //                   "vocab": { ... } } }
-// where s is the score (0-20), t the last time the item was answered (ms), and
-// c and w the numbers of correct and wrong answers. The version 1 had scores
-// from 0 to 10: they are doubled when such a file is imported.
+// where s is the score (0 to the maximum of the exercise), t the last time the
+// item was answered (ms), and c and w the numbers of correct and wrong answers.
+// The scores of a file of a previous version are converted when imported: in the
+// version 1 they went from 0 to 10, in the version 2 from 0 to 20.
 
 function export_scores(quizzes) {
-    const data = { app: 'learn-japanese', version: 2, exported: new Date().toISOString(), progress: {} };
+    const data = { app: 'learn-japanese', version: 3, exported: new Date().toISOString(), progress: {} };
     Object.keys(quizzes).forEach(function(id) {
 	data.progress[id] = quizzes[id].progress;
     });
@@ -17,6 +18,13 @@ function export_scores(quizzes) {
     a.download = `learn-japanese-scores-${data.exported.slice(0, 10)}.json`;
     a.click();
     setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+}
+
+// The maximum score of an exercise in a file of the given version.
+function file_max_score(version, quiz) {
+    if (version === 3)
+	return max_score(quiz);
+    return version === 2 ? 20 : 10;
 }
 
 // The valid scores of an exercise in an imported file (of the given version), or null.
@@ -28,9 +36,11 @@ function clean_progress(p, version, quiz) {
 	const x = p[key];
 	if (quiz.E.progress_key && key.includes('|'))
 	    return;
-	const s = x && Number.isInteger(x.s) ? x.s * (version >= 2 ? 1 : 2) : -1;
-	if (s >= 0 && s <= MAX_SCORE)
+	const max = file_max_score(version, quiz);
+	if (x && Number.isInteger(x.s) && x.s >= 0 && x.s <= max) {
+	    const s = Math.round(x.s * max_score(quiz) / max);
 	    out[key] = { s, t: Number(x.t) || 0, c: Number(x.c) || 0, w: Number(x.w) || 0 };
+	}
     });
     return out;
 }
@@ -52,7 +62,7 @@ async function import_scores(quizzes, file) {
     }
     const scores = {};
     Object.keys(quizzes).forEach(function(id) {
-	const p = clean_progress(data.progress[id], data.version, quizzes[id]);
+	const p = clean_progress(data.progress[id], data.version || 1, quizzes[id]);
 	if (p)
 	    scores[id] = p;
     });
@@ -64,7 +74,7 @@ async function import_scores(quizzes, file) {
 	alert('This file contains no scores.');
 	return;
     }
-    if (!confirm(`Replace the current scores with the ones of this file (${summary})?${data.version >= 2 ? '' : ' Its scores are from 0 to 10, they will be doubled.'} Running quizzes will be stopped.`))
+    if (!confirm(`Replace the current scores with the ones of this file (${summary})?${data.version === 3 ? '' : ' It comes from a previous version, its scores will be converted.'} Running quizzes will be stopped.`))
 	return;
     Object.keys(scores).forEach(function(id) {
 	const q = quizzes[id];

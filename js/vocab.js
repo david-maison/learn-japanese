@@ -30,6 +30,9 @@ EXERCISES.vocab = {
     plural: 'words',
     dir: 'data/vocab',
     placeholder: 'Word in romaji',
+    max_score: 10,
+    points: { good: 1, bad: 3 },
+    progress_version: 3,
     size: '3rem',
 
     key: function(w) {
