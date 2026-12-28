@@ -421,6 +421,15 @@ function question_ratio(q, question) {
     return Math.max.apply(null, question.map(function(item) { return overdue(q, item); }));
 }
 
+// Shuffles the list in place (Fisher-Yates) and returns it.
+function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+	const j = Math.floor(Math.random() * (i + 1));
+	[a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
 function start(q) {
     const names = selected_names(q);
     store(storage_key(q, 'selected'), names);
@@ -433,7 +442,8 @@ function start(q) {
     const questions = make_questions(q, pool).map(function(question) {
 	return { question, r: question_ratio(q, question) * (.8 + Math.random() * .4) };
     }).sort(function(a, b) { return b.r - a.r; }).slice(0, n).map(function(x) { return x.question; });
-    begin(q, questions);
+    // Chosen by priority, but asked in a random order.
+    begin(q, shuffle(questions));
 }
 
 // Start a quiz with the given questions: lists of items answered together.
@@ -740,7 +750,7 @@ function create_quiz(E, root) {
 	show(q, 'setup');
     };
     $(q, '.replay').onclick = function() {
-	begin(q, q.failed.slice().sort(function() { return Math.random() - .5; }));
+	begin(q, shuffle(q.failed.slice()));
     };
     $(q, '.submit').onclick = function() {
 	if (q.S.answered)
