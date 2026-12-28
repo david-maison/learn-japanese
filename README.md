@@ -223,6 +223,11 @@ second apart), use `./add-vocab.sh --fill-types -f N5`. Words for which Jisho
 finds no verb or adjective (nouns...) are left unchanged, so they are asked
 again at the next run.
 
+## Thanks
+
+Thanks to [Wagotabi](https://www.wagotabi.com), a game to learn Japanese: the
+vocabulary files were filled in by hand while playing it.
+
 ## Credit
 
 Created with the help of Claude Sonnet 5.5
