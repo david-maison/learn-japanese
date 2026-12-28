@@ -841,3 +841,16 @@ button.dialog-close {
 .list small {
     color: var(--faint);
 }
+
+.stat-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.stat-percent {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+}

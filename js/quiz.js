@@ -284,7 +284,8 @@ function render_overview(q) {
     function stat(label, value, of, unit) {
 	const width = of ? Math.round(100 * value / of) : 0;
 	return `<div class="stat"><span class="stat-label">${label}</span>`
-	    + `<span class="stat-value"><b>${value.toLocaleString()}</b> / ${of.toLocaleString()}${unit}</span>`
+	    + `<span class="stat-line"><span class="stat-value"><b>${value.toLocaleString()}</b> / ${of.toLocaleString()}${unit}</span>`
+	    + `<span class="stat-percent">${of ? Math.floor(100 * value / of) : 0}%</span></span>`
 	    + `<span class="pbar"><i style="width:${width}%"></i></span></div>`;
     }
     $(q, '.overview').innerHTML = stat('Mastered', o.mastered, o.total, ' ' + (q.E.units || q.E.plural))
