@@ -33,7 +33,7 @@ romaji, requires `curl` and `jq`):
 `-m` your meanings, separated by commas (for a single kanji). Without them, the
 script asks. First it shows the kanji: readings, English meanings and JLPT level
 (the old four-level scale of KANJIDIC: 4 is about N5, 3 N4, 2 N3/N2 and 1 N1;
-`–` means that the kanji is in no JLPT list). Then it asks for the file, among
+`–` means that the kanji is in no JLPT list). Then, for each kanji, it asks for the file, among
 the existing ones or a new one, and for the meanings (Enter keeps the English
 ones).
 

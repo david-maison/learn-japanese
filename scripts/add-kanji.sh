@@ -6,7 +6,7 @@
 # Usage: ./add-kanji.sh [-f FILE] [-m MEANINGS] [<kanji>]
 #   <kanji>  the kanji to add, several can be given at once (日月火)
 #   -f       the file: a path, or the name of a file of ../data/kanji/ (N5 or
-#            N5.json). Without it, the script asks for it, among the existing
+#            N5.json). Without it, the script asks for it for each kanji, among the existing
 #            files or a new one
 #   -m       your meanings, separated by commas (for a single kanji). Without
 #            it, the script asks for them (Enter keeps the English ones)
@@ -133,8 +133,10 @@ function show_info {
 }
 
 while IFS= read -r -u 3 K; do
-  if kanji_in_file "$K" "$FILE"; then
-    echo "$K: already in $FILE, skipped."
+  # Without -f, the file is asked for each kanji (their levels may differ).
+  TARGET="$FILE"
+  if kanji_in_file "$K" "$TARGET"; then
+    echo "$K: already in $TARGET, skipped."
     continue
   fi
 
@@ -149,10 +151,13 @@ while IFS= read -r -u 3 K; do
   if [[ -t 0 && ( -z "$FILE" || -z "$MEANINGS_ARG" ) ]]; then
     show_info "$K" "$BASE" "$LEVEL"
   fi
-  if [[ -z "$FILE" ]]; then
-    FILE="$(choose_file "$KANJI_DIR")" || exit 1
-    if kanji_in_file "$K" "$FILE"; then
-      echo "$K: already in $FILE, skipped."
+  if [[ -z "$TARGET" ]]; then
+    if ! TARGET="$(choose_file "$KANJI_DIR")"; then
+      echo "$K: skipped."
+      continue
+    fi
+    if kanji_in_file "$K" "$TARGET"; then
+      echo "$K: already in $TARGET, skipped."
       continue
     fi
   fi
@@ -171,9 +176,9 @@ while IFS= read -r -u 3 K; do
   fi
   ENTRY="$(jq -c --argjson m "$MEANINGS" '.meanings = $m' <<< "$BASE")"
 
-  ensure_file "$FILE" "$KANJI_DIR"
+  ensure_file "$TARGET" "$KANJI_DIR"
   jq -r --argjson e "$ENTRY" '(. + [$e]) | "[\n  " + (map(tojson) | join(",\n  ")) + "\n]"' \
-    "$FILE" > "$FILE.tmp"
-  mv "$FILE.tmp" "$FILE"
+    "$TARGET" > "$TARGET.tmp"
+  mv "$TARGET.tmp" "$TARGET"
   echo "$K: added $ENTRY"
 done 3<<< "$KANJIS"
