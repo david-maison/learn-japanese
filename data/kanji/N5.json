@@ -90,5 +90,6 @@
   {"character":"兄","onyomi":["kei","kyou"],"kunyomi":["ani"],"meanings":["grand frère"]},
   {"character":"姉","onyomi":["shi"],"kunyomi":["ane","haha"],"meanings":["grande soeur"]},
   {"character":"弟","onyomi":["tei","dai","de"],"kunyomi":["otouto"],"meanings":["petit frère"]},
-  {"character":"妹","onyomi":["mai"],"kunyomi":["imouto"],"meanings":["petite soeur"]}
+  {"character":"妹","onyomi":["mai"],"kunyomi":["imouto"],"meanings":["petite soeur"]},
+  {"character":"答","onyomi":["tou"],"kunyomi":["kota.eru","kota.e"],"meanings":["répondre","réponse"]}
 ]
