@@ -180,6 +180,7 @@ input:focus-visible {
 
 .error {
     margin: 0 0 1rem;
+    white-space: pre-line;
 }
 
 .cats label {

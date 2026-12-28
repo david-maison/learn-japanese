@@ -226,10 +226,10 @@ function conjug_item(w, form) {
 }
 
 async function conjug_categories() {
-    const settings = await (await fetch('data/conjug.json')).json();
+    const settings = await load_json('data/conjug.json', function(s) { return Array.isArray(s.verbs); });
     const words = new Map();
     for (const file of settings.verbs)
-	(await (await fetch(file)).json()).forEach(function(w) { words.set((w.kanji || '') + '|' + w.kana, w); });
+	(await load_json(file)).forEach(function(w) { words.set((w.kanji || '') + '|' + w.kana, w); });
     const skipped = [...words.values()].filter(function(w) { return !CONJUG_TYPES.includes(w.type); });
     if (skipped.length)
 	console.warn(`${skipped.length} word(s) skipped, no verb type: ${skipped.map(function(w) { return w.kanji || w.kana; }).join(' ')}`);

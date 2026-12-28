@@ -135,12 +135,95 @@ function show(q, id) {
     ['setup', 'session', 'summary'].forEach(function(i) { $(q, '.' + i).hidden = i !== id; });
 }
 
+// Position of the first character that makes a text invalid JSON (its end if the
+// text is cut). The messages of the browsers do not always give it.
+function json_error_position(text) {
+    const token = /\s*(?:("(?:[^"\\\u0000-\u001f]|\\(?:["\\\/bfnrt]|u[0-9a-fA-F]{4}))*")|(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)|([{}\[\],:]))/y;
+    const open = [];    // closing characters of the open objects and lists
+    let expect = 'value';
+    let pos = 0;
+    for (;;) {
+	token.lastIndex = pos;
+	const m = token.exec(text);
+	if (!m)
+	    break;
+	const string = m[1];
+	const sign = m[3];
+	const value = expect === 'value' || expect === 'first value';
+	if (sign === '{' || sign === '[') {
+	    if (!value)
+		break;
+	    open.push(sign === '{' ? '}' : ']');
+	    expect = sign === '{' ? 'first key' : 'first value';
+	}
+	else if (sign === '}' || sign === ']') {
+	    const empty = sign === '}' ? 'first key' : 'first value';
+	    if (sign !== open[open.length - 1] || (expect !== 'next' && expect !== empty))
+		break;
+	    open.pop();
+	    expect = 'next';
+	}
+	else if (sign === ',') {
+	    if (expect !== 'next' || !open.length)
+		break;
+	    expect = open[open.length - 1] === '}' ? 'key' : 'value';
+	}
+	else if (sign === ':') {
+	    if (expect !== ':')
+		break;
+	    expect = 'value';
+	}
+	else if (string && (expect === 'key' || expect === 'first key'))
+	    expect = ':';
+	else if (value)
+	    expect = 'next';
+	else
+	    break;
+	pos = token.lastIndex;
+    }
+    return pos + text.slice(pos).match(/^\s*/)[0].length;
+}
+
+// Reads a JSON file that holds a list (or, with `is_valid`, something else). The
+// error tells which file failed and why, with the line of a syntax error.
+async function load_json(url, is_valid) {
+    let text;
+    try {
+	const response = await fetch(url);
+	if (!response.ok)
+	    throw new Error(`HTTP ${response.status}`);
+	text = await response.text();
+    } catch (e) {
+	throw new Error(`Could not read ${url} (${e.message}).\n`
+	    + 'Check that the file exists, and serve the folder over http (not file://).');
+    }
+    let data;
+    try {
+	data = JSON.parse(text);
+    } catch (e) {
+	const before = text.slice(0, json_error_position(text)).split('\n');
+	const line = before.length;
+	const column = before[line - 1].length + 1;
+	const source = text.split('\n')[line - 1].slice(Math.max(0, column - 60), column + 60).trim();
+	throw new Error(`Invalid JSON in ${url}, line ${line}, column ${column}:\n${source}\n`
+	    + `Look for a missing or extra comma, quote or bracket there or just before. (${e.message})`);
+    }
+    if (!(is_valid || Array.isArray)(data))
+	throw new Error(`Unexpected content in ${url}: it does not have the expected structure${is_valid ? '' : ' (a list [ ... ])'}.`);
+    return data;
+}
+
 // The categories of a folder of JSON files: { file name without .json: items }.
 async function load_dir(dir) {
-    const names = await (await fetch(dir + '/index.json')).json();
+    let names;
+    try {
+	names = await load_json(dir + '/index.json');
+    } catch (e) {
+	throw new Error(`${e.message}\nRun scripts/make-manifest.sh to create it again.`);
+    }
     const c = {};
     for (const n of names)
-	c[n.replace(/\.json$/, '')] = await (await fetch(dir + '/' + n)).json();
+	c[n.replace(/\.json$/, '')] = await load_json(dir + '/' + n);
     return c;
 }
 
@@ -150,9 +233,7 @@ async function load_cats(q) {
     } catch (e) {
 	q.cats = {};
 	$(q, '.error').hidden = false;
-	$(q, '.error').textContent = q.E.categories
-	    ? `Could not load ${q.E.source}. Check that the files exist, and serve the folder over http (not file://).`
-	    : `Could not load ${q.E.dir}/index.json. Run scripts/make-manifest.sh, and serve the folder over http (not file://).`;
+	$(q, '.error').textContent = e.message;
     }
 }
 
