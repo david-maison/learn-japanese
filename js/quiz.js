@@ -260,23 +260,21 @@ async function activate(q) {
 
 // How far the exercise is mastered: the items at the maximum score, and the points
 // (sum of the scores) over the maximum points (sum of the maximum scores). The
-// items of all the categories count once, and those that share a score (the verbs
+// items of the ticked categories count once, and those that share a score (the verbs
 // of a conjugation rule) count as one.
 function overview(q) {
     const seen = new Set();
     let mastered = 0;
     let points = 0;
-    Object.keys(q.cats).forEach(function(name) {
-	q.cats[name].forEach(function(item) {
-	    const key = progress_key(q, item);
-	    if (seen.has(key))
-		return;
-	    seen.add(key);
-	    const p = q.progress[key];
-	    points += p ? p.s : 0;
-	    if (p && p.s >= max_score(q))
-		mastered++;
-	});
+    selected_items(q, selected_names(q)).forEach(function(x) {
+	const key = progress_key(q, x.item);
+	if (seen.has(key))
+	    return;
+	seen.add(key);
+	const p = q.progress[key];
+	points += p ? p.s : 0;
+	if (p && p.s >= max_score(q))
+	    mastered++;
     });
     return { total: seen.size, mastered, points, max: seen.size * max_score(q) };
 }
@@ -284,9 +282,9 @@ function overview(q) {
 function render_overview(q) {
     const o = overview(q);
     function stat(label, value, of, unit) {
-	const width = o.total ? Math.round(100 * value / of) : 0;
+	const width = of ? Math.round(100 * value / of) : 0;
 	return `<div class="stat"><span class="stat-label">${label}</span>`
-	    + `<span class="stat-value">${o.total ? `<b>${value.toLocaleString()}</b> / ${of.toLocaleString()}${unit}` : '–'}</span>`
+	    + `<span class="stat-value"><b>${value.toLocaleString()}</b> / ${of.toLocaleString()}${unit}</span>`
 	    + `<span class="pbar"><i style="width:${width}%"></i></span></div>`;
     }
     $(q, '.overview').innerHTML = stat('Mastered', o.mastered, o.total, ' ' + (q.E.units || q.E.plural))
@@ -729,6 +727,7 @@ function create_quiz(E, root) {
     };
     $(q, '.cats').onchange = function() {
 	invalidate_list(q);
+	render_overview(q);
     };
     $(q, '.give-up').onclick = function() {
 	q.S = null;

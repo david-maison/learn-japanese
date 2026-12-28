@@ -79,7 +79,7 @@ maximum of 20, +1 for a correct answer and −3 for a wrong one.
 The setup screen of each exercise starts with an overview: how many of its
 kanji, words or conjugation rules are mastered (maximum score) out of the total,
 and the points (the sum of the scores) out of the maximum points. It
-counts all the categories, not only the ticked ones.
+counts the ticked categories.
 
 For a reading like `tano.shii`, `tano` and `tano.shii` (also with `-` or `_`
 instead of the dot) are correct. `tanoshii` is accepted but not counted
