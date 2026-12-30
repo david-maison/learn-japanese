@@ -70,7 +70,8 @@
   {"character":"次","onyomi":["ji","shi"],"kunyomi":["tsu.gu","tsugi"],"meanings":["suivant"]},
   {"character":"神","onyomi":["shin","jin"],"kunyomi":["kami","kan","kou"],"meanings":["dieu","esprit","âme"]},
   {"character":"供","onyomi":["kyou","ku","kuu","gu"],"kunyomi":["sona.eru","tomo","domo"],"meanings":["cadeau","présent"]},
-  {"character":"息","onyomi":["soku"],"kunyomi":["iki"],"meanings":["respiration","souffle","fils (enfant)","repos"]},
   {"character":"娘","onyomi":["jou"],"kunyomi":["musume","ko"],"meanings":["fille"]},
-  {"character":"祖","onyomi":["so"],"kunyomi":[],"meanings":["ancêtre","fondateur"]}
+  {"character":"祖","onyomi":["so"],"kunyomi":[],"meanings":["ancêtre","fondateur"]},
+  {"character":"局","onyomi":["kyoku"],"kunyomi":["tsubone"],"meanings":["bureau","affaire"]},
+  {"character":"容","onyomi":["you"],"kunyomi":["i.reru"],"meanings":["forme","apparence"]}
 ]

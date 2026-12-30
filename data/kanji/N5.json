@@ -18,7 +18,7 @@
   {"character":"火","onyomi":["ka"],"kunyomi":["hi"],"meanings":["feu"]},
   {"character":"水","onyomi":["sui"],"kunyomi":["mizu"],"meanings":["eau"]},
   {"character":"木","onyomi":["moku","boku"],"kunyomi":["ki"],"meanings":["arbre","bois"]},
-  {"character":"金","onyomi":["kin","kon"],"kunyomi":["kane"],"meanings":["or","argent","métal"]},
+  {"character":"金","onyomi":["kin","kon"],"kunyomi":["kane"],"meanings":["or","argent (monnaie)","métal"]},
   {"character":"山","onyomi":["san"],"kunyomi":["yama"],"meanings":["montagne"]},
   {"character":"川","onyomi":["sen"],"kunyomi":["kawa"],"meanings":["rivière"]},
   {"character":"天","onyomi":["ten"],"kunyomi":["ama"],"meanings":["ciel","céleste"]},
@@ -91,5 +91,9 @@
   {"character":"姉","onyomi":["shi"],"kunyomi":["ane","haha"],"meanings":["grande soeur"]},
   {"character":"弟","onyomi":["tei","dai","de"],"kunyomi":["otouto"],"meanings":["petit frère"]},
   {"character":"妹","onyomi":["mai"],"kunyomi":["imouto"],"meanings":["petite soeur"]},
-  {"character":"答","onyomi":["tou"],"kunyomi":["kota.eru","kota.e"],"meanings":["répondre","réponse"]}
+  {"character":"答","onyomi":["tou"],"kunyomi":["kota.eru","kota.e"],"meanings":["répondre","réponse"]},
+  {"character":"銀","onyomi":["gin"],"kunyomi":["shirogane"],"meanings":["argent (métal)"]},
+  {"character":"屋","onyomi":["oku"],"kunyomi":["ya"],"meanings":["toit","maison","magasin"]},
+  {"character":"病","onyomi":["byou","hei"],"kunyomi":["ya.mu","ya.mi","yamai"],"meanings":["malade (personne)","être malade"]},
+  {"character":"院","onyomi":["in"],"kunyomi":[],"meanings":["institution","temple","immeuble"]}
 ]

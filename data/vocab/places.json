@@ -1,0 +1,23 @@
+[
+  {"kanji":"所","kana":"ところ","meanings":["lieu","endroit"]},
+  {"kanji":"町","kana":"まち","meanings":["ville","quartier"]},
+  {"kanji":"建物","kana":"たてもの","meanings":["bâtiment"]},
+  {"kanji":"地下","kana":"ちか","meanings":["sous-sol"]},
+  {"kanji":"寺","kana":"てら","meanings":["temple bouddhiste"]},
+  {"kanji":"城","kana":"しろ","meanings":["château"]},
+  {"kanji":"店","kana":"みせ","meanings":["magasin","boutique"]},
+  {"kanji":"駅","kana":"えき","meanings":["gare"]},
+  {"kanji":"公園","kana":"こうえん","meanings":["parc public"]},
+  {"kana":"ビーチ","meanings":["plage"]},
+  {"kana":"コンビニ","meanings":["supérette"]},
+  {"kanji":"美術館","kana":"びじゅつかん","meanings":["musée d'art"]},
+  {"kanji":"図書館","kana":"としょかん","meanings":["bibliothèque"]},
+  {"kanji":"銀行","kana":"ぎんこう","meanings":["banque"]},
+  {"kanji":"肉屋","kana":"にくや","meanings":["boucherie","boucher"]},
+  {"kanji":"病院","kana":"びょういん","meanings":["hôpital","clinique","cabinet médical"]},
+  {"kanji":"本屋","kana":"ほんや","meanings":["librairie (courant)"]},
+  {"kanji":"八百屋","kana":"やおや","meanings":["marchand de légumes"]},
+  {"kanji":"魚屋","kana":"さかなや","meanings":["poissonnerie","poissonnier"]},
+  {"kanji":"郵便局","kana":"ゆうびんきょく","meanings":["poste (lieu pour le courrier)"]},
+  {"kanji":"美容院","kana":"びよういん","meanings":["salon de beauté","salon de coiffure"]}
+]

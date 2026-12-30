@@ -6,5 +6,9 @@
   {"kanji":"大学生","kana":"だいがくせい","meanings":["étudiant d'université"]},
   {"kanji":"高校生","kana":"こうこうせい","meanings":["lycéen"]},
   {"kanji":"中学生","kana":"ちゅうがくせい","meanings":["collégien"]},
-  {"kanji":"小学生","kana":"しょうがくせい","meanings":["écolier"]}
+  {"kanji":"小学生","kana":"しょうがくせい","meanings":["écolier"]},
+  {"kanji":"中学校","kana":"ちゅうがっこう","meanings":["collège"]},
+  {"kanji":"小学校","kana":"しょうがっこう","meanings":["école primaire"]},
+  {"kanji":"高校","kana":"こうこう","meanings":["lycée"]},
+  {"kanji":"大学","kana":"だいがく","meanings":["université","établissement d'enseignement supérieur"]}
 ]
